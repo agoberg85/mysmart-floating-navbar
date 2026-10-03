@@ -1,43 +1,508 @@
-const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,s=Symbol(),i=new WeakMap;let n=class{constructor(t,e,i){if(this._$cssResult$=!0,i!==s)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e}get styleSheet(){let t=this.o;const s=this.t;if(e&&void 0===t){const e=void 0!==s&&1===s.length;e&&(t=i.get(s)),void 0===t&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),e&&i.set(s,t))}return t}toString(){return this.cssText}};const r=(t,...e)=>{const i=1===t.length?t[0]:e.reduce((e,s,i)=>e+(t=>{if(!0===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+t[i+1],t[0]);return new n(i,t,s)},o=e?t=>t:t=>t instanceof CSSStyleSheet?(t=>{let e="";for(const s of t.cssRules)e+=s.cssText;return(t=>new n("string"==typeof t?t:t+"",void 0,s))(e)})(t):t,{is:a,defineProperty:h,getOwnPropertyDescriptor:c,getOwnPropertyNames:l,getOwnPropertySymbols:d,getPrototypeOf:p}=Object,u=globalThis,_=u.trustedTypes,m=_?_.emptyScript:"",v=u.reactiveElementPolyfillSupport,f=(t,e)=>t,$={toAttribute(t,e){switch(e){case Boolean:t=t?m:null;break;case Object:case Array:t=null==t?t:JSON.stringify(t)}return t},fromAttribute(t,e){let s=t;switch(e){case Boolean:s=null!==t;break;case Number:s=null===t?null:Number(t);break;case Object:case Array:try{s=JSON.parse(t)}catch(t){s=null}}return s}},b=(t,e)=>!a(t,e),g={attribute:!0,type:String,converter:$,reflect:!1,useDefault:!1,hasChanged:b};Symbol.metadata??=Symbol("metadata"),u.litPropertyMetadata??=new WeakMap;let y=class extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,e=g){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(t)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(t,e),!e.noAccessor){const s=Symbol(),i=this.getPropertyDescriptor(t,s,e);void 0!==i&&h(this.prototype,t,i)}}static getPropertyDescriptor(t,e,s){const{get:i,set:n}=c(this.prototype,t)??{get(){return this[e]},set(t){this[e]=t}};return{get:i,set(e){const r=i?.call(this);n?.call(this,e),this.requestUpdate(t,r,s)},configurable:!0,enumerable:!0}}static getPropertyOptions(t){return this.elementProperties.get(t)??g}static _$Ei(){if(this.hasOwnProperty(f("elementProperties")))return;const t=p(this);t.finalize(),void 0!==t.l&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties)}static finalize(){if(this.hasOwnProperty(f("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(f("properties"))){const t=this.properties,e=[...l(t),...d(t)];for(const s of e)this.createProperty(s,t[s])}const t=this[Symbol.metadata];if(null!==t){const e=litPropertyMetadata.get(t);if(void 0!==e)for(const[t,s]of e)this.elementProperties.set(t,s)}this._$Eh=new Map;for(const[t,e]of this.elementProperties){const s=this._$Eu(t,e);void 0!==s&&this._$Eh.set(s,t)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(t){const e=[];if(Array.isArray(t)){const s=new Set(t.flat(1/0).reverse());for(const t of s)e.unshift(o(t))}else void 0!==t&&e.push(o(t));return e}static _$Eu(t,e){const s=e.attribute;return!1===s?void 0:"string"==typeof s?s:"string"==typeof t?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this))}addController(t){(this._$EO??=new Set).add(t),void 0!==this.renderRoot&&this.isConnected&&t.hostConnected?.()}removeController(t){this._$EO?.delete(t)}_$E_(){const t=new Map,e=this.constructor.elementProperties;for(const s of e.keys())this.hasOwnProperty(s)&&(t.set(s,this[s]),delete this[s]);t.size>0&&(this._$Ep=t)}createRenderRoot(){const s=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return((s,i)=>{if(e)s.adoptedStyleSheets=i.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(const e of i){const i=document.createElement("style"),n=t.litNonce;void 0!==n&&i.setAttribute("nonce",n),i.textContent=e.cssText,s.appendChild(i)}})(s,this.constructor.elementStyles),s}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(t=>t.hostConnected?.())}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.())}attributeChangedCallback(t,e,s){this._$AK(t,s)}_$ET(t,e){const s=this.constructor.elementProperties.get(t),i=this.constructor._$Eu(t,s);if(void 0!==i&&!0===s.reflect){const n=(void 0!==s.converter?.toAttribute?s.converter:$).toAttribute(e,s.type);this._$Em=t,null==n?this.removeAttribute(i):this.setAttribute(i,n),this._$Em=null}}_$AK(t,e){const s=this.constructor,i=s._$Eh.get(t);if(void 0!==i&&this._$Em!==i){const t=s.getPropertyOptions(i),n="function"==typeof t.converter?{fromAttribute:t.converter}:void 0!==t.converter?.fromAttribute?t.converter:$;this._$Em=i;const r=n.fromAttribute(e,t.type);this[i]=r??this._$Ej?.get(i)??r,this._$Em=null}}requestUpdate(t,e,s,i=!1,n){if(void 0!==t){const r=this.constructor;if(!1===i&&(n=this[t]),s??=r.getPropertyOptions(t),!((s.hasChanged??b)(n,e)||s.useDefault&&s.reflect&&n===this._$Ej?.get(t)&&!this.hasAttribute(r._$Eu(t,s))))return;this.C(t,e,s)}!1===this.isUpdatePending&&(this._$ES=this._$EP())}C(t,e,{useDefault:s,reflect:i,wrapped:n},r){s&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,r??e??this[t]),!0!==n||void 0!==r)||(this._$AL.has(t)||(this.hasUpdated||s||(e=void 0),this._$AL.set(t,e)),!0===i&&this._$Em!==t&&(this._$Eq??=new Set).add(t))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(t){Promise.reject(t)}const t=this.scheduleUpdate();return null!=t&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(const[t,e]of this._$Ep)this[t]=e;this._$Ep=void 0}const t=this.constructor.elementProperties;if(t.size>0)for(const[e,s]of t){const{wrapped:t}=s,i=this[e];!0!==t||this._$AL.has(e)||void 0===i||this.C(e,void 0,s,i)}}let t=!1;const e=this._$AL;try{t=this.shouldUpdate(e),t?(this.willUpdate(e),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(e)):this._$EM()}catch(e){throw t=!1,this._$EM(),e}t&&this._$AE(e)}willUpdate(t){}_$AE(t){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(t)),this.updated(t)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return!0}update(t){this._$Eq&&=this._$Eq.forEach(t=>this._$ET(t,this[t])),this._$EM()}updated(t){}firstUpdated(t){}};y.elementStyles=[],y.shadowRootOptions={mode:"open"},y[f("elementProperties")]=new Map,y[f("finalized")]=new Map,v?.({ReactiveElement:y}),(u.reactiveElementVersions??=[]).push("2.1.2");const w=globalThis,A=t=>t,E=w.trustedTypes,x=E?E.createPolicy("lit-html",{createHTML:t=>t}):void 0,S="$lit$",C=`lit$${Math.random().toFixed(9).slice(2)}$`,P="?"+C,k=`<${P}>`,H=document,U=()=>H.createComment(""),M=t=>null===t||"object"!=typeof t&&"function"!=typeof t,O=Array.isArray,N="[ \t\n\f\r]",T=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,R=/-->/g,z=/>/g,L=RegExp(`>|${N}(?:([^\\s"'>=/]+)(${N}*=${N}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),j=/'/g,B=/"/g,D=/^(?:script|style|textarea|title)$/i,I=(t=>(e,...s)=>({_$litType$:t,strings:e,values:s}))(1),V=Symbol.for("lit-noChange"),W=Symbol.for("lit-nothing"),q=new WeakMap,F=H.createTreeWalker(H,129);function J(t,e){if(!O(t)||!t.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==x?x.createHTML(e):e}const K=(t,e)=>{const s=t.length-1,i=[];let n,r=2===e?"<svg>":3===e?"<math>":"",o=T;for(let e=0;e<s;e++){const s=t[e];let a,h,c=-1,l=0;for(;l<s.length&&(o.lastIndex=l,h=o.exec(s),null!==h);)l=o.lastIndex,o===T?"!--"===h[1]?o=R:void 0!==h[1]?o=z:void 0!==h[2]?(D.test(h[2])&&(n=RegExp("</"+h[2],"g")),o=L):void 0!==h[3]&&(o=L):o===L?">"===h[0]?(o=n??T,c=-1):void 0===h[1]?c=-2:(c=o.lastIndex-h[2].length,a=h[1],o=void 0===h[3]?L:'"'===h[3]?B:j):o===B||o===j?o=L:o===R||o===z?o=T:(o=L,n=void 0);const d=o===L&&t[e+1].startsWith("/>")?" ":"";r+=o===T?s+k:c>=0?(i.push(a),s.slice(0,c)+S+s.slice(c)+C+d):s+C+(-2===c?e:d)}return[J(t,r+(t[s]||"<?>")+(2===e?"</svg>":3===e?"</math>":"")),i]};class X{constructor({strings:t,_$litType$:e},s){let i;this.parts=[];let n=0,r=0;const o=t.length-1,a=this.parts,[h,c]=K(t,e);if(this.el=X.createElement(h,s),F.currentNode=this.el.content,2===e||3===e){const t=this.el.content.firstChild;t.replaceWith(...t.childNodes)}for(;null!==(i=F.nextNode())&&a.length<o;){if(1===i.nodeType){if(i.hasAttributes())for(const t of i.getAttributeNames())if(t.endsWith(S)){const e=c[r++],s=i.getAttribute(t).split(C),o=/([.?@])?(.*)/.exec(e);a.push({type:1,index:n,name:o[2],strings:s,ctor:"."===o[1]?tt:"?"===o[1]?et:"@"===o[1]?st:Q}),i.removeAttribute(t)}else t.startsWith(C)&&(a.push({type:6,index:n}),i.removeAttribute(t));if(D.test(i.tagName)){const t=i.textContent.split(C),e=t.length-1;if(e>0){i.textContent=E?E.emptyScript:"";for(let s=0;s<e;s++)i.append(t[s],U()),F.nextNode(),a.push({type:2,index:++n});i.append(t[e],U())}}}else if(8===i.nodeType)if(i.data===P)a.push({type:2,index:n});else{let t=-1;for(;-1!==(t=i.data.indexOf(C,t+1));)a.push({type:7,index:n}),t+=C.length-1}n++}}static createElement(t,e){const s=H.createElement("template");return s.innerHTML=t,s}}function Z(t,e,s=t,i){if(e===V)return e;let n=void 0!==i?s._$Co?.[i]:s._$Cl;const r=M(e)?void 0:e._$litDirective$;return n?.constructor!==r&&(n?._$AO?.(!1),void 0===r?n=void 0:(n=new r(t),n._$AT(t,s,i)),void 0!==i?(s._$Co??=[])[i]=n:s._$Cl=n),void 0!==n&&(e=Z(t,n._$AS(t,e.values),n,i)),e}class Y{constructor(t,e){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){const{el:{content:e},parts:s}=this._$AD,i=(t?.creationScope??H).importNode(e,!0);F.currentNode=i;let n=F.nextNode(),r=0,o=0,a=s[0];for(;void 0!==a;){if(r===a.index){let e;2===a.type?e=new G(n,n.nextSibling,this,t):1===a.type?e=new a.ctor(n,a.name,a.strings,this,t):6===a.type&&(e=new it(n,this,t)),this._$AV.push(e),a=s[++o]}r!==a?.index&&(n=F.nextNode(),r++)}return F.currentNode=H,i}p(t){let e=0;for(const s of this._$AV)void 0!==s&&(void 0!==s.strings?(s._$AI(t,s,e),e+=s.strings.length-2):s._$AI(t[e])),e++}}class G{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,e,s,i){this.type=2,this._$AH=W,this._$AN=void 0,this._$AA=t,this._$AB=e,this._$AM=s,this.options=i,this._$Cv=i?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode;const e=this._$AM;return void 0!==e&&11===t?.nodeType&&(t=e.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,e=this){t=Z(this,t,e),M(t)?t===W||null==t||""===t?(this._$AH!==W&&this._$AR(),this._$AH=W):t!==this._$AH&&t!==V&&this._(t):void 0!==t._$litType$?this.$(t):void 0!==t.nodeType?this.T(t):(t=>O(t)||"function"==typeof t?.[Symbol.iterator])(t)?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==W&&M(this._$AH)?this._$AA.nextSibling.data=t:this.T(H.createTextNode(t)),this._$AH=t}$(t){const{values:e,_$litType$:s}=t,i="number"==typeof s?this._$AC(t):(void 0===s.el&&(s.el=X.createElement(J(s.h,s.h[0]),this.options)),s);if(this._$AH?._$AD===i)this._$AH.p(e);else{const t=new Y(i,this),s=t.u(this.options);t.p(e),this.T(s),this._$AH=t}}_$AC(t){let e=q.get(t.strings);return void 0===e&&q.set(t.strings,e=new X(t)),e}k(t){O(this._$AH)||(this._$AH=[],this._$AR());const e=this._$AH;let s,i=0;for(const n of t)i===e.length?e.push(s=new G(this.O(U()),this.O(U()),this,this.options)):s=e[i],s._$AI(n),i++;i<e.length&&(this._$AR(s&&s._$AB.nextSibling,i),e.length=i)}_$AR(t=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);t!==this._$AB;){const e=A(t).nextSibling;A(t).remove(),t=e}}setConnected(t){void 0===this._$AM&&(this._$Cv=t,this._$AP?.(t))}}class Q{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,e,s,i,n){this.type=1,this._$AH=W,this._$AN=void 0,this.element=t,this.name=e,this._$AM=i,this.options=n,s.length>2||""!==s[0]||""!==s[1]?(this._$AH=Array(s.length-1).fill(new String),this.strings=s):this._$AH=W}_$AI(t,e=this,s,i){const n=this.strings;let r=!1;if(void 0===n)t=Z(this,t,e,0),r=!M(t)||t!==this._$AH&&t!==V,r&&(this._$AH=t);else{const i=t;let o,a;for(t=n[0],o=0;o<n.length-1;o++)a=Z(this,i[s+o],e,o),a===V&&(a=this._$AH[o]),r||=!M(a)||a!==this._$AH[o],a===W?t=W:t!==W&&(t+=(a??"")+n[o+1]),this._$AH[o]=a}r&&!i&&this.j(t)}j(t){t===W?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"")}}class tt extends Q{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===W?void 0:t}}class et extends Q{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==W)}}class st extends Q{constructor(t,e,s,i,n){super(t,e,s,i,n),this.type=5}_$AI(t,e=this){if((t=Z(this,t,e,0)??W)===V)return;const s=this._$AH,i=t===W&&s!==W||t.capture!==s.capture||t.once!==s.once||t.passive!==s.passive,n=t!==W&&(s===W||i);i&&this.element.removeEventListener(this.name,this,s),n&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}}class it{constructor(t,e,s){this.element=t,this.type=6,this._$AN=void 0,this._$AM=e,this.options=s}get _$AU(){return this._$AM._$AU}_$AI(t){Z(this,t)}}const nt=w.litHtmlPolyfillSupport;nt?.(X,G),(w.litHtmlVersions??=[]).push("3.3.2");const rt=globalThis;class ot extends y{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){const t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){const e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=((t,e,s)=>{const i=s?.renderBefore??e;let n=i._$litPart$;if(void 0===n){const t=s?.renderBefore??null;i._$litPart$=n=new G(e.insertBefore(U(),t),t,void 0,s??{})}return n._$AI(t),n})(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return V}}ot._$litElement$=!0,ot.finalized=!0,rt.litElementHydrateSupport?.({LitElement:ot});const at=rt.litElementPolyfillSupport;at?.({LitElement:ot}),(rt.litElementVersions??=[]).push("4.2.2");customElements.define("mysmart-floating-navbar",class extends ot{static get properties(){return{hass:{},_config:{},_navItems:{state:!0},_openMenu:{state:!0},_currentHash:{state:!0},_currentPath:{state:!0}}}constructor(){super(),this._openMenu=null,this._currentHash=window.location.hash,this._currentPath=window.location.pathname,this._boundEventHandlers=this._handleBrowserEvents.bind(this),this._boundClickOutside=this._handleClickOutside.bind(this)}connectedCallback(){super.connectedCallback(),window.addEventListener("hashchange",this._boundEventHandlers),window.addEventListener("location-changed",this._boundEventHandlers),window.addEventListener("popstate",this._boundEventHandlers),document.addEventListener("click",this._boundClickOutside)}disconnectedCallback(){super.disconnectedCallback(),window.removeEventListener("hashchange",this._boundEventHandlers),window.removeEventListener("location-changed",this._boundEventHandlers),window.removeEventListener("popstate",this._boundEventHandlers),document.removeEventListener("click",this._boundClickOutside)}willUpdate(t){if(this._currentPath!==window.location.pathname&&(this._currentPath=window.location.pathname),this._currentHash!==window.location.hash&&(this._currentHash=window.location.hash),t.has("_config")){const t=this._config.styles||{};t.z_index&&this.style.setProperty("--z-index",t.z_index),t.margin_left&&this.style.setProperty("--margin-left",t.margin_left),this.style.setProperty("--spacer-height",t.spacer_height||"80px")}}_handleBrowserEvents(){this._openMenu=null,setTimeout(()=>{this._currentPath=window.location.pathname,this._currentHash=window.location.hash,this.requestUpdate()},50)}_handleClickOutside(t){if(!this._openMenu)return;t.composedPath().includes(this)||(this._openMenu=null)}setConfig(t){if(!t.items)throw new Error("You need to define a list of items");this._config=t,this._navItems=t.items.map((t,e)=>({...t,id:t.id||`item-${e}`}))}_evaluateBadge(t){if(t.badge_template)try{return new Function("states","user","hass",`return ${t.badge_template}`)(this.hass.states,this.hass.user,this.hass)}catch(t){return!1}if(t.badge_entity){const e=this.hass.states[t.badge_entity];return!!e&&("on"===e.state||Number(e.state)>0)}return!1}_checkUserVisibility(t){return!t.users||(!this.hass||!this.hass.user||t.users.some(t=>t.toLowerCase()===this.hass.user.name.toLowerCase()))}_handleAction(t){if(t.sub_items)return void(this._openMenu=this._openMenu===t.id?null:t.id);if(this._openMenu=null,!t.tap_action)return;const e=t.tap_action;if("navigate"===e.action){const t=e.navigation_path;if(t){if(t.includes("#")){const e=t.substring(t.indexOf("#"));this._currentHash===e?(window.history.pushState(null,"",window.location.pathname),this._currentHash=""):(window.history.pushState(null,"",t),this._currentHash=e),window.dispatchEvent(new Event("hashchange"))}else window.history.pushState(null,"",t);window.dispatchEvent(new Event("location-changed",{bubbles:!0,composed:!0}))}}else if("call-service"===e.action){const[t,s]=e.service.split(".");this.hass.callService(t,s,e.service_data||e.data)}else if("fire-dom-event"===e.action){const t=new Event("ll-custom",{bubbles:!0,composed:!0});t.detail=e,this.dispatchEvent(t)}else"toggle-menu"===e.action?this.dispatchEvent(new Event("hass-toggle-menu",{bubbles:!0,composed:!0})):"url"===e.action&&window.open(e.url_path)}_isActive(t){if(this._openMenu)return t.id===this._openMenu||!(!t.sub_items||!t.sub_items.some(t=>this._isActive(t)));if(!0===t.active)return!0;if(t.active_template)try{return new Function("states","user","hass","path","hash",`return ${t.active_template}`)(this.hass.states,this.hass.user,this.hass,this._currentPath,this._currentHash)}catch(t){return!1}if(t.sub_items)return t.sub_items.some(t=>this._isActive(t));if(t.tap_action&&t.tap_action.navigation_path){const e=t.tap_action.navigation_path;if(e.includes("#"))return e.endsWith(this._currentHash)&&""!==this._currentHash;return this._currentPath.replace(/\/$/,"")===e.replace(/\/$/,"")}return!1}render(){if(!this._navItems)return I``;const t=this._config.styles||{},e=null!==this.closest("hui-card-preview");return I`
-      <div class="floating-layer ${e?"preview-mode":""}" style="
-        --navbar-bg: ${t.background||"#ffffff"};
-        --navbar-blur: ${t.blur||"10px"};
-        --navbar-color: ${t.color||"#454545"};
-        --navbar-active-color: ${t.active_color||"#000000"};
-        --navbar-width: ${t.width||"100%"};
-        --icon-size: ${t.icon_size||"24px"};
-        --button-padding: ${t.button_padding||"6px"};
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const t$1=globalThis,e$2=t$1.ShadowRoot&&(void 0===t$1.ShadyCSS||t$1.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,s$2=Symbol(),o$3=new WeakMap;let n$2 = class n{constructor(t,e,o){if(this._$cssResult$=true,o!==s$2)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e;}get styleSheet(){let t=this.o;const s=this.t;if(e$2&&void 0===t){const e=void 0!==s&&1===s.length;e&&(t=o$3.get(s)),void 0===t&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),e&&o$3.set(s,t));}return t}toString(){return this.cssText}};const r$2=t=>new n$2("string"==typeof t?t:t+"",void 0,s$2),i$3=(t,...e)=>{const o=1===t.length?t[0]:e.reduce((e,s,o)=>e+(t=>{if(true===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+t[o+1],t[0]);return new n$2(o,t,s$2)},S$1=(s,o)=>{if(e$2)s.adoptedStyleSheets=o.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(const e of o){const o=document.createElement("style"),n=t$1.litNonce;void 0!==n&&o.setAttribute("nonce",n),o.textContent=e.cssText,s.appendChild(o);}},c$2=e$2?t=>t:t=>t instanceof CSSStyleSheet?(t=>{let e="";for(const s of t.cssRules)e+=s.cssText;return r$2(e)})(t):t;
+
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */const{is:i$2,defineProperty:e$1,getOwnPropertyDescriptor:h$1,getOwnPropertyNames:r$1,getOwnPropertySymbols:o$2,getPrototypeOf:n$1}=Object,a$1=globalThis,c$1=a$1.trustedTypes,l$1=c$1?c$1.emptyScript:"",p$1=a$1.reactiveElementPolyfillSupport,d$1=(t,s)=>t,u$1={toAttribute(t,s){switch(s){case Boolean:t=t?l$1:null;break;case Object:case Array:t=null==t?t:JSON.stringify(t);}return t},fromAttribute(t,s){let i=t;switch(s){case Boolean:i=null!==t;break;case Number:i=null===t?null:Number(t);break;case Object:case Array:try{i=JSON.parse(t);}catch(t){i=null;}}return i}},f$1=(t,s)=>!i$2(t,s),b$1={attribute:true,type:String,converter:u$1,reflect:false,useDefault:false,hasChanged:f$1};Symbol.metadata??=Symbol("metadata"),a$1.litPropertyMetadata??=new WeakMap;let y$1 = class y extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t);}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,s=b$1){if(s.state&&(s.attribute=false),this._$Ei(),this.prototype.hasOwnProperty(t)&&((s=Object.create(s)).wrapped=true),this.elementProperties.set(t,s),!s.noAccessor){const i=Symbol(),h=this.getPropertyDescriptor(t,i,s);void 0!==h&&e$1(this.prototype,t,h);}}static getPropertyDescriptor(t,s,i){const{get:e,set:r}=h$1(this.prototype,t)??{get(){return this[s]},set(t){this[s]=t;}};return {get:e,set(s){const h=e?.call(this);r?.call(this,s),this.requestUpdate(t,h,i);},configurable:true,enumerable:true}}static getPropertyOptions(t){return this.elementProperties.get(t)??b$1}static _$Ei(){if(this.hasOwnProperty(d$1("elementProperties")))return;const t=n$1(this);t.finalize(),void 0!==t.l&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties);}static finalize(){if(this.hasOwnProperty(d$1("finalized")))return;if(this.finalized=true,this._$Ei(),this.hasOwnProperty(d$1("properties"))){const t=this.properties,s=[...r$1(t),...o$2(t)];for(const i of s)this.createProperty(i,t[i]);}const t=this[Symbol.metadata];if(null!==t){const s=litPropertyMetadata.get(t);if(void 0!==s)for(const[t,i]of s)this.elementProperties.set(t,i);}this._$Eh=new Map;for(const[t,s]of this.elementProperties){const i=this._$Eu(t,s);void 0!==i&&this._$Eh.set(i,t);}this.elementStyles=this.finalizeStyles(this.styles);}static finalizeStyles(s){const i=[];if(Array.isArray(s)){const e=new Set(s.flat(1/0).reverse());for(const s of e)i.unshift(c$2(s));}else void 0!==s&&i.push(c$2(s));return i}static _$Eu(t,s){const i=s.attribute;return  false===i?void 0:"string"==typeof i?i:"string"==typeof t?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=false,this.hasUpdated=false,this._$Em=null,this._$Ev();}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this));}addController(t){(this._$EO??=new Set).add(t),void 0!==this.renderRoot&&this.isConnected&&t.hostConnected?.();}removeController(t){this._$EO?.delete(t);}_$E_(){const t=new Map,s=this.constructor.elementProperties;for(const i of s.keys())this.hasOwnProperty(i)&&(t.set(i,this[i]),delete this[i]);t.size>0&&(this._$Ep=t);}createRenderRoot(){const t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return S$1(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(true),this._$EO?.forEach(t=>t.hostConnected?.());}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.());}attributeChangedCallback(t,s,i){this._$AK(t,i);}_$ET(t,s){const i=this.constructor.elementProperties.get(t),e=this.constructor._$Eu(t,i);if(void 0!==e&&true===i.reflect){const h=(void 0!==i.converter?.toAttribute?i.converter:u$1).toAttribute(s,i.type);this._$Em=t,null==h?this.removeAttribute(e):this.setAttribute(e,h),this._$Em=null;}}_$AK(t,s){const i=this.constructor,e=i._$Eh.get(t);if(void 0!==e&&this._$Em!==e){const t=i.getPropertyOptions(e),h="function"==typeof t.converter?{fromAttribute:t.converter}:void 0!==t.converter?.fromAttribute?t.converter:u$1;this._$Em=e;const r=h.fromAttribute(s,t.type);this[e]=r??this._$Ej?.get(e)??r,this._$Em=null;}}requestUpdate(t,s,i,e=false,h){if(void 0!==t){const r=this.constructor;if(false===e&&(h=this[t]),i??=r.getPropertyOptions(t),!((i.hasChanged??f$1)(h,s)||i.useDefault&&i.reflect&&h===this._$Ej?.get(t)&&!this.hasAttribute(r._$Eu(t,i))))return;this.C(t,s,i);} false===this.isUpdatePending&&(this._$ES=this._$EP());}C(t,s,{useDefault:i,reflect:e,wrapped:h},r){i&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,r??s??this[t]),true!==h||void 0!==r)||(this._$AL.has(t)||(this.hasUpdated||i||(s=void 0),this._$AL.set(t,s)),true===e&&this._$Em!==t&&(this._$Eq??=new Set).add(t));}async _$EP(){this.isUpdatePending=true;try{await this._$ES;}catch(t){Promise.reject(t);}const t=this.scheduleUpdate();return null!=t&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(const[t,s]of this._$Ep)this[t]=s;this._$Ep=void 0;}const t=this.constructor.elementProperties;if(t.size>0)for(const[s,i]of t){const{wrapped:t}=i,e=this[s];true!==t||this._$AL.has(s)||void 0===e||this.C(s,void 0,i,e);}}let t=false;const s=this._$AL;try{t=this.shouldUpdate(s),t?(this.willUpdate(s),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(s)):this._$EM();}catch(s){throw t=false,this._$EM(),s}t&&this._$AE(s);}willUpdate(t){}_$AE(t){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=true,this.firstUpdated(t)),this.updated(t);}_$EM(){this._$AL=new Map,this.isUpdatePending=false;}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return  true}update(t){this._$Eq&&=this._$Eq.forEach(t=>this._$ET(t,this[t])),this._$EM();}updated(t){}firstUpdated(t){}};y$1.elementStyles=[],y$1.shadowRootOptions={mode:"open"},y$1[d$1("elementProperties")]=new Map,y$1[d$1("finalized")]=new Map,p$1?.({ReactiveElement:y$1}),(a$1.reactiveElementVersions??=[]).push("2.1.2");
+
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const t=globalThis,i$1=t=>t,s$1=t.trustedTypes,e=s$1?s$1.createPolicy("lit-html",{createHTML:t=>t}):void 0,h="$lit$",o$1=`lit$${Math.random().toFixed(9).slice(2)}$`,n="?"+o$1,r=`<${n}>`,l=document,c=()=>l.createComment(""),a=t=>null===t||"object"!=typeof t&&"function"!=typeof t,u=Array.isArray,d=t=>u(t)||"function"==typeof t?.[Symbol.iterator],f="[ \t\n\f\r]",v=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,_=/-->/g,m=/>/g,p=RegExp(`>|${f}(?:([^\\s"'>=/]+)(${f}*=${f}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),g=/'/g,$=/"/g,y=/^(?:script|style|textarea|title)$/i,x=t=>(i,...s)=>({_$litType$:t,strings:i,values:s}),b=x(1),E=Symbol.for("lit-noChange"),A=Symbol.for("lit-nothing"),C=new WeakMap,P=l.createTreeWalker(l,129);function V(t,i){if(!u(t)||!t.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==e?e.createHTML(i):i}const N=(t,i)=>{const s=t.length-1,e=[];let n,l=2===i?"<svg>":3===i?"<math>":"",c=v;for(let i=0;i<s;i++){const s=t[i];let a,u,d=-1,f=0;for(;f<s.length&&(c.lastIndex=f,u=c.exec(s),null!==u);)f=c.lastIndex,c===v?"!--"===u[1]?c=_:void 0!==u[1]?c=m:void 0!==u[2]?(y.test(u[2])&&(n=RegExp("</"+u[2],"g")),c=p):void 0!==u[3]&&(c=p):c===p?">"===u[0]?(c=n??v,d=-1):void 0===u[1]?d=-2:(d=c.lastIndex-u[2].length,a=u[1],c=void 0===u[3]?p:'"'===u[3]?$:g):c===$||c===g?c=p:c===_||c===m?c=v:(c=p,n=void 0);const x=c===p&&t[i+1].startsWith("/>")?" ":"";l+=c===v?s+r:d>=0?(e.push(a),s.slice(0,d)+h+s.slice(d)+o$1+x):s+o$1+(-2===d?i:x);}return [V(t,l+(t[s]||"<?>")+(2===i?"</svg>":3===i?"</math>":"")),e]};class S{constructor({strings:t,_$litType$:i},e){let r;this.parts=[];let l=0,a=0;const u=t.length-1,d=this.parts,[f,v]=N(t,i);if(this.el=S.createElement(f,e),P.currentNode=this.el.content,2===i||3===i){const t=this.el.content.firstChild;t.replaceWith(...t.childNodes);}for(;null!==(r=P.nextNode())&&d.length<u;){if(1===r.nodeType){if(r.hasAttributes())for(const t of r.getAttributeNames())if(t.endsWith(h)){const i=v[a++],s=r.getAttribute(t).split(o$1),e=/([.?@])?(.*)/.exec(i);d.push({type:1,index:l,name:e[2],strings:s,ctor:"."===e[1]?I:"?"===e[1]?L:"@"===e[1]?z:H}),r.removeAttribute(t);}else t.startsWith(o$1)&&(d.push({type:6,index:l}),r.removeAttribute(t));if(y.test(r.tagName)){const t=r.textContent.split(o$1),i=t.length-1;if(i>0){r.textContent=s$1?s$1.emptyScript:"";for(let s=0;s<i;s++)r.append(t[s],c()),P.nextNode(),d.push({type:2,index:++l});r.append(t[i],c());}}}else if(8===r.nodeType)if(r.data===n)d.push({type:2,index:l});else {let t=-1;for(;-1!==(t=r.data.indexOf(o$1,t+1));)d.push({type:7,index:l}),t+=o$1.length-1;}l++;}}static createElement(t,i){const s=l.createElement("template");return s.innerHTML=t,s}}function M(t,i,s=t,e){if(i===E)return i;let h=void 0!==e?s._$Co?.[e]:s._$Cl;const o=a(i)?void 0:i._$litDirective$;return h?.constructor!==o&&(h?._$AO?.(false),void 0===o?h=void 0:(h=new o(t),h._$AT(t,s,e)),void 0!==e?(s._$Co??=[])[e]=h:s._$Cl=h),void 0!==h&&(i=M(t,h._$AS(t,i.values),h,e)),i}class R{constructor(t,i){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=i;}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){const{el:{content:i},parts:s}=this._$AD,e=(t?.creationScope??l).importNode(i,true);P.currentNode=e;let h=P.nextNode(),o=0,n=0,r=s[0];for(;void 0!==r;){if(o===r.index){let i;2===r.type?i=new k(h,h.nextSibling,this,t):1===r.type?i=new r.ctor(h,r.name,r.strings,this,t):6===r.type&&(i=new Z(h,this,t)),this._$AV.push(i),r=s[++n];}o!==r?.index&&(h=P.nextNode(),o++);}return P.currentNode=l,e}p(t){let i=0;for(const s of this._$AV) void 0!==s&&(void 0!==s.strings?(s._$AI(t,s,i),i+=s.strings.length-2):s._$AI(t[i])),i++;}}class k{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,i,s,e){this.type=2,this._$AH=A,this._$AN=void 0,this._$AA=t,this._$AB=i,this._$AM=s,this.options=e,this._$Cv=e?.isConnected??true;}get parentNode(){let t=this._$AA.parentNode;const i=this._$AM;return void 0!==i&&11===t?.nodeType&&(t=i.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,i=this){t=M(this,t,i),a(t)?t===A||null==t||""===t?(this._$AH!==A&&this._$AR(),this._$AH=A):t!==this._$AH&&t!==E&&this._(t):void 0!==t._$litType$?this.$(t):void 0!==t.nodeType?this.T(t):d(t)?this.k(t):this._(t);}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t));}_(t){this._$AH!==A&&a(this._$AH)?this._$AA.nextSibling.data=t:this.T(l.createTextNode(t)),this._$AH=t;}$(t){const{values:i,_$litType$:s}=t,e="number"==typeof s?this._$AC(t):(void 0===s.el&&(s.el=S.createElement(V(s.h,s.h[0]),this.options)),s);if(this._$AH?._$AD===e)this._$AH.p(i);else {const t=new R(e,this),s=t.u(this.options);t.p(i),this.T(s),this._$AH=t;}}_$AC(t){let i=C.get(t.strings);return void 0===i&&C.set(t.strings,i=new S(t)),i}k(t){u(this._$AH)||(this._$AH=[],this._$AR());const i=this._$AH;let s,e=0;for(const h of t)e===i.length?i.push(s=new k(this.O(c()),this.O(c()),this,this.options)):s=i[e],s._$AI(h),e++;e<i.length&&(this._$AR(s&&s._$AB.nextSibling,e),i.length=e);}_$AR(t=this._$AA.nextSibling,s){for(this._$AP?.(false,true,s);t!==this._$AB;){const s=i$1(t).nextSibling;i$1(t).remove(),t=s;}}setConnected(t){ void 0===this._$AM&&(this._$Cv=t,this._$AP?.(t));}}class H{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,i,s,e,h){this.type=1,this._$AH=A,this._$AN=void 0,this.element=t,this.name=i,this._$AM=e,this.options=h,s.length>2||""!==s[0]||""!==s[1]?(this._$AH=Array(s.length-1).fill(new String),this.strings=s):this._$AH=A;}_$AI(t,i=this,s,e){const h=this.strings;let o=false;if(void 0===h)t=M(this,t,i,0),o=!a(t)||t!==this._$AH&&t!==E,o&&(this._$AH=t);else {const e=t;let n,r;for(t=h[0],n=0;n<h.length-1;n++)r=M(this,e[s+n],i,n),r===E&&(r=this._$AH[n]),o||=!a(r)||r!==this._$AH[n],r===A?t=A:t!==A&&(t+=(r??"")+h[n+1]),this._$AH[n]=r;}o&&!e&&this.j(t);}j(t){t===A?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"");}}class I extends H{constructor(){super(...arguments),this.type=3;}j(t){this.element[this.name]=t===A?void 0:t;}}class L extends H{constructor(){super(...arguments),this.type=4;}j(t){this.element.toggleAttribute(this.name,!!t&&t!==A);}}class z extends H{constructor(t,i,s,e,h){super(t,i,s,e,h),this.type=5;}_$AI(t,i=this){if((t=M(this,t,i,0)??A)===E)return;const s=this._$AH,e=t===A&&s!==A||t.capture!==s.capture||t.once!==s.once||t.passive!==s.passive,h=t!==A&&(s===A||e);e&&this.element.removeEventListener(this.name,this,s),h&&this.element.addEventListener(this.name,this,t),this._$AH=t;}handleEvent(t){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t);}}class Z{constructor(t,i,s){this.element=t,this.type=6,this._$AN=void 0,this._$AM=i,this.options=s;}get _$AU(){return this._$AM._$AU}_$AI(t){M(this,t);}}const B=t.litHtmlPolyfillSupport;B?.(S,k),(t.litHtmlVersions??=[]).push("3.3.3");const D=(t,i,s)=>{const e=s?.renderBefore??i;let h=e._$litPart$;if(void 0===h){const t=s?.renderBefore??null;e._$litPart$=h=new k(i.insertBefore(c(),t),t,void 0,s??{});}return h._$AI(t),h};
+
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */const s=globalThis;class i extends y$1{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0;}createRenderRoot(){const t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){const r=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=D(r,this.renderRoot,this.renderOptions);}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(true);}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(false);}render(){return E}}i._$litElement$=true,i["finalized"]=true,s.litElementHydrateSupport?.({LitElement:i});const o=s.litElementPolyfillSupport;o?.({LitElement:i});(s.litElementVersions??=[]).push("4.2.2");
+
+class FloatingNavbar extends i {
+  static get properties() {
+    return {
+      hass: {},
+      _config: {},
+      _navItems: { state: true },
+      _openMenu: { state: true },
+      _currentHash: { state: true },
+      _currentPath: { state: true },
+      _badgeStates: { state: true },
+    };
+  }
+
+  constructor() {
+    super();
+    this._openMenu = null;
+    this._currentHash = window.location.hash;
+    this._currentPath = window.location.pathname;
+    this._badgeStates = {};
+    this._badgeRuleResults = {};
+    this._badgeTemplateUnsubscribers = [];
+    this._badgeSubscriptionKey = '';
+    this._badgeSubscriptionToken = 0;
+    this._boundEventHandlers = this._handleBrowserEvents.bind(this);
+    this._boundClickOutside = this._handleClickOutside.bind(this);
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    window.addEventListener('hashchange', this._boundEventHandlers);
+    window.addEventListener('location-changed', this._boundEventHandlers);
+    window.addEventListener('popstate', this._boundEventHandlers);
+    document.addEventListener('click', this._boundClickOutside);
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    window.removeEventListener('hashchange', this._boundEventHandlers);
+    window.removeEventListener('location-changed', this._boundEventHandlers);
+    window.removeEventListener('popstate', this._boundEventHandlers);
+    document.removeEventListener('click', this._boundClickOutside);
+    this._unsubscribeBadgeTemplates();
+  }
+
+  willUpdate(changedProperties) {
+    if (this._currentPath !== window.location.pathname) {
+      this._currentPath = window.location.pathname;
+    }
+
+    if (this._currentHash !== window.location.hash) {
+      this._currentHash = window.location.hash;
+    }
+
+    if (changedProperties.has('_config')) {
+      const styles = this._config.styles || {};
+      if (styles.z_index) this.style.setProperty('--z-index', styles.z_index);
+      if (styles.margin_left) this.style.setProperty('--margin-left', styles.margin_left);
+      this.style.setProperty('--spacer-height', styles.spacer_height || '80px');
+      this._initializeBadgeStateCache();
+    }
+  }
+
+  updated(changedProperties) {
+    if (!this._navItems || !this.hass?.connection) return;
+
+    const nextSubscriptionKey = this._getBadgeSubscriptionKey();
+    if (!nextSubscriptionKey) {
+      if (this._badgeSubscriptionKey) {
+        this._unsubscribeBadgeTemplates();
+      }
+      return;
+    }
+
+    if (this._badgeSubscriptionKey !== nextSubscriptionKey) {
+      this._subscribeToBadgeTemplates(nextSubscriptionKey);
+    }
+  }
+
+  _handleBrowserEvents() {
+    this._openMenu = null;
+
+    setTimeout(() => {
+      this._currentPath = window.location.pathname;
+      this._currentHash = window.location.hash;
+      this.requestUpdate();
+    }, 50);
+  }
+
+  _handleClickOutside(e) {
+    if (!this._openMenu) return;
+    const path = e.composedPath();
+    if (!path.includes(this)) {
+      this._openMenu = null;
+    }
+  }
+
+  _consumeEvent(e) {
+    e.stopPropagation();
+  }
+
+  setConfig(config) {
+    if (!config.items) throw new Error('You need to define a list of items');
+    this._config = config;
+    this._navItems = this._normalizeItems(config.items);
+  }
+
+  _normalizeItems(items, parentId = 'item') {
+    return items.map((item, index) => {
+      const normalizedId = item.id || `${parentId}-${index}`;
+      return {
+        ...item,
+        id: normalizedId,
+        sub_items: Array.isArray(item.sub_items)
+          ? this._normalizeItems(item.sub_items, `${normalizedId}-sub`)
+          : undefined,
+      };
+    });
+  }
+
+  _getAllItems(items = this._navItems || []) {
+    return items.flatMap((item) => [
+      item,
+      ...(Array.isArray(item.sub_items) ? this._getAllItems(item.sub_items) : []),
+    ]);
+  }
+
+  _isTemplate(value) {
+    return typeof value === 'string' && (value.includes('{{') || value.includes('{%'));
+  }
+
+  _getBadgeTemplates(item) {
+    if (Array.isArray(item.badge_templates) && item.badge_templates.length > 0) {
+      return item.badge_templates.filter((template) => typeof template === 'string');
+    }
+
+    if (typeof item.badge === 'string' && item.badge) {
+      return [item.badge];
+    }
+
+    return [];
+  }
+
+  _getBadgeDisplay(item) {
+    return item.badge_display || 'dot';
+  }
+
+  _isTruthyTemplateResult(result) {
+    if (result === true) return true;
+    if (typeof result === 'number') return result > 0;
+    if (typeof result === 'string') {
+      const normalized = result.trim().toLowerCase();
+      return normalized === 'true' || normalized === 'on' || (normalized !== '' && normalized !== 'false' && normalized !== 'off' && normalized !== '0');
+    }
+    return false;
+  }
+
+  _getBadgeContent(item, trueCount) {
+    switch (this._getBadgeDisplay(item)) {
+      case 'count':
+        return String(trueCount);
+      case 'exclamation':
+        return '!';
+      case 'dot':
+      default:
+        return '';
+    }
+  }
+
+  _getDefaultBadgeState() {
+    return { visible: false, content: '' };
+  }
+
+  _getBadgeState(item) {
+    const templateBadges = this._getBadgeTemplates(item);
+    if (templateBadges.length > 0) {
+      return this._badgeStates[item.id] || this._getDefaultBadgeState();
+    }
+
+    const legacyVisible = this._evaluateLegacyBadge(item);
+    if (!legacyVisible) {
+      return this._getDefaultBadgeState();
+    }
+
+    return {
+      visible: true,
+      content: this._getBadgeContent(item, 1),
+    };
+  }
+
+  _evaluateLegacyBadge(item) {
+    if (!this.hass) return false;
+
+    if (item.badge_template) {
+      try {
+        const func = new Function('states', 'user', 'hass', `return ${item.badge_template}`);
+        return this._isTruthyTemplateResult(func(this.hass.states, this.hass.user, this.hass));
+      } catch (e) {
+        return false;
+      }
+    }
+
+    if (item.badge_entity) {
+      const stateObj = this.hass.states[item.badge_entity];
+      if (!stateObj) return false;
+      return stateObj.state === 'on' || Number(stateObj.state) > 0;
+    }
+
+    return false;
+  }
+
+  _initializeBadgeStateCache() {
+    const nextStates = {};
+    this._badgeRuleResults = {};
+
+    this._getAllItems().forEach((item) => {
+      if (this._getBadgeTemplates(item).length > 0) {
+        nextStates[item.id] = this._badgeStates[item.id] || this._getDefaultBadgeState();
+        this._badgeRuleResults[item.id] = new Array(this._getBadgeTemplates(item).length).fill(false);
+      }
+    });
+
+    this._badgeStates = nextStates;
+    this._badgeSubscriptionKey = '';
+  }
+
+  _getBadgeSubscriptionKey() {
+    const templateItems = this._getAllItems()
+      .map((item) => ({ id: item.id, templates: this._getBadgeTemplates(item) }))
+      .filter((item) => item.templates.length > 0);
+
+    return templateItems.length ? JSON.stringify(templateItems) : '';
+  }
+
+  _unsubscribeBadgeTemplates() {
+    this._badgeTemplateUnsubscribers.forEach((unsubscribe) => unsubscribe());
+    this._badgeTemplateUnsubscribers = [];
+    this._badgeSubscriptionToken += 1;
+    this._badgeSubscriptionKey = '';
+  }
+
+  async _subscribeToBadgeTemplates(subscriptionKey) {
+    this._unsubscribeBadgeTemplates();
+    if (!this.hass?.connection) return;
+
+    this._badgeSubscriptionKey = subscriptionKey;
+    const token = this._badgeSubscriptionToken;
+    const templateItems = this._getAllItems().filter((item) => this._getBadgeTemplates(item).length > 0);
+    const subscriptions = [];
+
+    templateItems.forEach((item) => {
+      const badgeTemplates = this._getBadgeTemplates(item);
+      this._badgeRuleResults[item.id] = new Array(badgeTemplates.length).fill(false);
+      this._updateBadgeState(item.id, item);
+
+      badgeTemplates.forEach((badgeTemplate, badgeIndex) => {
+        if (this._isTemplate(badgeTemplate)) {
+          subscriptions.push(
+            this.hass.connection.subscribeMessage(
+              (message) => {
+                if (token !== this._badgeSubscriptionToken) return;
+                this._setBadgeRuleResult(item.id, badgeIndex, this._isTruthyTemplateResult(message.result), item);
+              },
+              { type: 'render_template', template: badgeTemplate }
+            ).then((unsubscribe) => {
+              if (token !== this._badgeSubscriptionToken) {
+                unsubscribe();
+                return;
+              }
+              this._badgeTemplateUnsubscribers.push(unsubscribe);
+            }).catch((error) => {
+              console.error('[MySmart Floating Navbar] Badge template error:', error);
+            })
+          );
+        } else {
+          this._setBadgeRuleResult(item.id, badgeIndex, this._isTruthyTemplateResult(badgeTemplate), item);
+        }
+      });
+    });
+
+    await Promise.all(subscriptions);
+  }
+
+  _setBadgeRuleResult(itemId, ruleIndex, value, item) {
+    const currentResults = this._badgeRuleResults[itemId] || [];
+    if (currentResults[ruleIndex] === value) return;
+
+    const nextResults = [...currentResults];
+    nextResults[ruleIndex] = value;
+    this._badgeRuleResults[itemId] = nextResults;
+    this._updateBadgeState(itemId, item);
+  }
+
+  _updateBadgeState(itemId, item) {
+    const trueCount = (this._badgeRuleResults[itemId] || []).filter(Boolean).length;
+    const isVisible = trueCount > 0;
+    const content = isVisible ? this._getBadgeContent(item, trueCount) : '';
+    const currentState = this._badgeStates[itemId] || this._getDefaultBadgeState();
+
+    if (currentState.visible === isVisible && currentState.content === content) {
+      return;
+    }
+
+    this._badgeStates = {
+      ...this._badgeStates,
+      [itemId]: { visible: isVisible, content },
+    };
+  }
+
+  _checkUserVisibility(item) {
+    if (!item.users) return true;
+    if (!this.hass || !this.hass.user) return true;
+    return item.users.some((u) => u.toLowerCase() === this.hass.user.name.toLowerCase());
+  }
+
+  _handleAction(item) {
+    if (item.sub_items) {
+      this._openMenu = this._openMenu === item.id ? null : item.id;
+      return;
+    }
+
+    this._openMenu = null;
+
+    if (!item.tap_action) return;
+    const action = item.tap_action;
+
+    if (action.action === 'navigate') {
+      const path = action.navigation_path;
+      if (path) {
+        if (path.includes('#')) {
+          const targetHash = path.substring(path.indexOf('#'));
+          if (this._currentHash === targetHash) {
+            window.history.pushState(null, '', window.location.pathname);
+            this._currentHash = '';
+          } else {
+            window.history.pushState(null, '', path);
+            this._currentHash = targetHash;
+          }
+          window.dispatchEvent(new Event('hashchange'));
+        } else {
+          window.history.pushState(null, '', path);
+        }
+        window.dispatchEvent(new Event('location-changed', { bubbles: true, composed: true }));
+      }
+    } else if (action.action === 'call-service') {
+      const [domain, service] = action.service.split('.');
+      this.hass.callService(domain, service, action.service_data || action.data);
+    } else if (action.action === 'fire-dom-event') {
+      const event = new Event('ll-custom', { bubbles: true, composed: true });
+      event.detail = action;
+      this.dispatchEvent(event);
+    } else if (action.action === 'toggle-menu') {
+      this.dispatchEvent(new Event('hass-toggle-menu', { bubbles: true, composed: true }));
+    } else if (action.action === 'url') {
+      window.open(action.url_path);
+    }
+  }
+
+  _isActive(item) {
+    if (this._openMenu) {
+      if (item.id === this._openMenu) return true;
+      if (item.sub_items && item.sub_items.some((sub) => this._isActive(sub))) return true;
+      return false;
+    }
+
+    if (item.active === true) return true;
+    if (item.active_template) {
+      try {
+        const func = new Function('states', 'user', 'hass', 'path', 'hash', `return ${item.active_template}`);
+        return func(this.hass.states, this.hass.user, this.hass, this._currentPath, this._currentHash);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    if (item.sub_items) {
+      return item.sub_items.some((sub) => this._isActive(sub));
+    }
+
+    if (item.tap_action && item.tap_action.navigation_path) {
+      const path = item.tap_action.navigation_path;
+      if (path.includes('#')) {
+        return path.endsWith(this._currentHash) && this._currentHash !== '';
+      }
+
+      const current = this._currentPath.replace(/\/$/, '');
+      const target = path.replace(/\/$/, '');
+      return current === target;
+    }
+
+    return false;
+  }
+
+  _renderBadge(item, badgeState, extraClass = '') {
+    if (!badgeState.visible) return b``;
+
+    const classes = [
+      'badge',
+      badgeState.content ? 'badge--with-content' : 'badge--dot',
+      extraClass,
+    ].filter(Boolean).join(' ');
+
+    return b`<span class="${classes}">${badgeState.content}</span>`;
+  }
+
+  render() {
+    if (!this._navItems) return b``;
+    const styles = this._config.styles || {};
+    const isPreview = this.closest('hui-card-preview') !== null;
+
+    return b`
+      <div class="floating-layer ${isPreview ? 'preview-mode' : ''}" style="
+        --navbar-bg: ${styles.background || '#ffffff'};
+        --navbar-blur: ${styles.blur || '10px'};
+        --navbar-color: ${styles.color || '#454545'};
+        --navbar-active-color: ${styles.active_color || '#000000'};
+        --navbar-width: ${styles.width || '100%'};
+        --icon-size: ${styles.icon_size || '24px'};
+        --button-padding: ${styles.button_padding || '6px'};
       ">
         <div class="navbar-container">
-          ${this._navItems.map(t=>{if(!this._checkUserVisibility(t))return I``;const e=this._isActive(t),s=this._evaluateBadge(t),i=this._openMenu===t.id;return I`
-              <div class="nav-item-wrapper">
-                ${t.sub_items&&i?I`
-                  <div class="sub-menu">
-                    ${t.sub_items.map(t=>{if(!this._checkUserVisibility(t))return I``;let e=!1;if(t.tap_action&&t.tap_action.navigation_path){e=this._currentPath.replace(/\/$/,"")===t.tap_action.navigation_path.replace(/\/$/,"")}return I`
-                            <div class="sub-menu-item ${t.name?"":"icon-only"} ${e?"active":""}" 
-                                 @click=${e=>{e.stopPropagation(),this._handleAction(t)}}>
-                              <ha-icon icon="${t.icon}"></ha-icon>
-                              ${t.name?I`<span>${t.name}</span>`:""}
-                            </div>
-                        `})}
-                  </div>
-                `:""}
+          ${this._navItems.map((item) => {
+      if (!this._checkUserVisibility(item)) return b``;
 
-                <div 
-                  class="nav-item ${e?"active":""}" 
-                  @click=${()=>this._handleAction(t)}
+      const isActive = this._isActive(item);
+      const badgeState = this._getBadgeState(item);
+      const isMenuOpen = this._openMenu === item.id;
+
+      return b`
+              <div class="nav-item-wrapper">
+                ${item.sub_items && isMenuOpen ? b`
+                  <div class="sub-menu">
+                    ${item.sub_items.map((sub) => {
+        if (!this._checkUserVisibility(sub)) return b``;
+
+        let isSubActive = false;
+        if (sub.tap_action && sub.tap_action.navigation_path) {
+          const current = this._currentPath.replace(/\/$/, '');
+          const target = sub.tap_action.navigation_path.replace(/\/$/, '');
+          isSubActive = current === target;
+        }
+
+        const subBadgeState = this._getBadgeState(sub);
+
+        return b`
+                            <div class="sub-menu-item ${!sub.name ? 'icon-only' : ''} ${isSubActive ? 'active' : ''}"
+                                 @pointerdown=${this._consumeEvent}
+                                 @click=${(e) => { e.stopPropagation(); this._handleAction(sub); }}>
+                              <div class="sub-menu-item-main">
+                                <ha-icon icon="${sub.icon}"></ha-icon>
+                                ${sub.name ? b`<span>${sub.name}</span>` : ''}
+                              </div>
+                              ${this._renderBadge(sub, subBadgeState, 'badge--submenu')}
+                            </div>
+                        `;
+      })}
+                  </div>
+                ` : ''}
+
+                <div
+                  class="nav-item ${isActive ? 'active' : ''}"
+                  @pointerdown=${this._consumeEvent}
+                  @click=${() => this._handleAction(item)}
                 >
                   <div class="icon-container">
-                      <ha-icon icon="${t.icon}"></ha-icon>
-                      ${s?I`<div class="badge"></div>`:""}
+                    <ha-icon icon="${item.icon}"></ha-icon>
+                    ${this._renderBadge(item, badgeState)}
                   </div>
-                  ${t.name&&!t.hide_name?I`<span class="title">${t.name}</span>`:""}
+                  ${item.name && !item.hide_name ? b`<span class="title">${item.name}</span>` : ''}
                 </div>
               </div>
-            `})}
+            `;
+    })}
         </div>
       </div>
-    `}static get styles(){return r`
+    `;
+  }
+
+  static get styles() {
+    return i$3`
       :host {
         display: block;
         width: 100%;
@@ -56,7 +521,7 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
         transform: translateX(-50%);
         width: auto;
         max-width: 600px;
-        z-index: var(--z-index, 6);
+        z-index: var(--z-index, 9999);
       }
       .navbar-container {
         display: flex;
@@ -65,7 +530,7 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
         backdrop-filter: blur(var(--navbar-blur));
         -webkit-backdrop-filter: blur(var(--navbar-blur));
         border-radius: 35px;
-        padding: 10px 16px; 
+        padding: 10px 16px;
         width: var(--navbar-width);
         box-shadow: 0px 4px 20px rgba(0,0,0,0.15);
         border: 1px solid rgba(255,255,255,0.2);
@@ -73,14 +538,16 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
       }
       .floating-layer.preview-mode {
         position: absolute;
-        bottom: 0; left: 0;
+        bottom: 0;
+        left: 0;
         transform: none;
-        width: 100%; max-width: 100%;
+        width: 100%;
+        max-width: 100%;
       }
       :host-context(hui-card-preview) {
         z-index: 1 !important;
         margin-left: 0 !important;
-        height: auto; 
+        height: auto;
         display: block;
         position: relative;
       }
@@ -88,7 +555,7 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
         position: relative;
         display: flex;
         justify-content: center;
-        flex: 1; 
+        flex: 1;
       }
       .nav-item {
         display: flex;
@@ -108,43 +575,92 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
         transform: scale(1.05);
       }
       .nav-item.active::after {
-        content: ''; position: absolute; bottom: 2px;
-        width: 4px; height: 4px;
+        content: '';
+        position: absolute;
+        bottom: 2px;
+        width: 4px;
+        height: 4px;
         background: var(--navbar-active-color);
         border-radius: 50%;
       }
       ha-icon { --mdc-icon-size: var(--icon-size); }
       .title { font-size: 10px; margin-top: 4px; font-weight: 500; }
-      .icon-container { position: relative; display: flex; align-items: center; justify-content: center; }
+      .icon-container {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
       .badge {
-        position: absolute; top: -2px; right: -2px;
-        width: 8px; height: 8px;
-        background-color: var(--error-color);
-        border-radius: 50%;
-        border: 1px solid var(--navbar-bg);
+        position: absolute;
+        top: -3px;
+        right: -5px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0;
+        border-radius: 999px;
+        background-color: var(--error-color, #db4437);
+        color: var(--text-primary-color, #fff);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1;
+        pointer-events: none;
+        box-sizing: border-box;
+      }
+      .badge--with-content {
+        padding: 0 5px;
+      }
+      .badge--dot {
+        min-width: 12px;
+        height: 12px;
+        padding: 0;
+      }
+      .badge--submenu {
+        position: static;
+        margin-left: 10px;
+        flex-shrink: 0;
+        border-color: transparent;
       }
       .sub-menu {
-        position: absolute; bottom: 75px; left: 50%;
+        position: absolute;
+        bottom: 75px;
+        left: 50%;
         transform: translateX(-50%);
         background: var(--navbar-bg);
         border-radius: 16px;
         padding: 8px;
         box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
-        display: flex; flex-direction: column; gap: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
         animation: fadeUp 0.2s ease-out;
-        z-index: 1000;
+        z-index: calc(var(--z-index, 9999) + 1);
         border: 1px solid rgba(255,255,255,0.2);
         backdrop-filter: blur(var(--navbar-blur));
         -webkit-backdrop-filter: blur(var(--navbar-blur));
       }
       .sub-menu-item {
-        display: flex; align-items: center; gap: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
         padding: 10px 12px;
-        border-radius: 8px; cursor: pointer;
+        border-radius: 8px;
+        cursor: pointer;
         white-space: nowrap;
         color: var(--navbar-color);
       }
-      .sub-menu-item.icon-only { justify-content: center; }
+      .sub-menu-item-main {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .sub-menu-item.icon-only {
+        justify-content: center;
+      }
       .sub-menu-item:hover { background: rgba(0,0,0,0.05); color: var(--navbar-active-color); }
       .sub-menu-item span { font-size: 14px; font-weight: 500; }
       .sub-menu-item.active {
@@ -156,5 +672,10 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
         from { opacity: 0; transform: translate(-50%, 10px); }
         to { opacity: 1; transform: translate(-50%, 0); }
       }
-    `}}),window.customCards=window.customCards||[],window.customCards.push({type:"mysmart-floating-navbar",name:"MySmart Floating Navbar",description:"A floating bottom navigation bar."});
+    `;
+  }
+}
+customElements.define('mysmart-floating-navbar', FloatingNavbar);
+window.customCards = window.customCards || [];
+window.customCards.push({ type: 'mysmart-floating-navbar', name: 'MySmart Floating Navbar', description: 'A floating bottom navigation bar.' });
 //# sourceMappingURL=mysmart-floating-navbar.js.map

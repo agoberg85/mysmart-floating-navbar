@@ -1,5 +1,4 @@
 import { nodeResolve } from '@rollup/plugin-node-resolve';
-import terser from '@rollup/plugin-terser';
 
 export default {
     input: 'src/mysmart-floating-navbar.js',
@@ -10,10 +9,5 @@ export default {
     },
     plugins: [
         nodeResolve(),
-        terser({
-            format: {
-                comments: false,
-            },
-        }),
     ],
 };

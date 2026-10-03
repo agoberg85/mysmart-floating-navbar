@@ -9,6 +9,7 @@ class FloatingNavbar extends LitElement {
       _openMenu: { state: true },
       _currentHash: { state: true },
       _currentPath: { state: true },
+      _badgeStates: { state: true },
     };
   }
 
@@ -17,6 +18,11 @@ class FloatingNavbar extends LitElement {
     this._openMenu = null;
     this._currentHash = window.location.hash;
     this._currentPath = window.location.pathname;
+    this._badgeStates = {};
+    this._badgeRuleResults = {};
+    this._badgeTemplateUnsubscribers = [];
+    this._badgeSubscriptionKey = '';
+    this._badgeSubscriptionToken = 0;
     this._boundEventHandlers = this._handleBrowserEvents.bind(this);
     this._boundClickOutside = this._handleClickOutside.bind(this);
   }
@@ -25,7 +31,7 @@ class FloatingNavbar extends LitElement {
     super.connectedCallback();
     window.addEventListener('hashchange', this._boundEventHandlers);
     window.addEventListener('location-changed', this._boundEventHandlers);
-    window.addEventListener('popstate', this._boundEventHandlers); // Handles Back button
+    window.addEventListener('popstate', this._boundEventHandlers);
     document.addEventListener('click', this._boundClickOutside);
   }
 
@@ -35,33 +41,46 @@ class FloatingNavbar extends LitElement {
     window.removeEventListener('location-changed', this._boundEventHandlers);
     window.removeEventListener('popstate', this._boundEventHandlers);
     document.removeEventListener('click', this._boundClickOutside);
+    this._unsubscribeBadgeTemplates();
   }
 
-  // FAILSAFE: Runs on every HA update to sync URL if events failed
   willUpdate(changedProperties) {
-    // 1. Sync Path
     if (this._currentPath !== window.location.pathname) {
       this._currentPath = window.location.pathname;
     }
-    // 2. Sync Hash
+
     if (this._currentHash !== window.location.hash) {
       this._currentHash = window.location.hash;
     }
 
-    // 3. Handle Styles
     if (changedProperties.has('_config')) {
       const styles = this._config.styles || {};
       if (styles.z_index) this.style.setProperty('--z-index', styles.z_index);
       if (styles.margin_left) this.style.setProperty('--margin-left', styles.margin_left);
       this.style.setProperty('--spacer-height', styles.spacer_height || '80px');
+      this._initializeBadgeStateCache();
+    }
+  }
+
+  updated(changedProperties) {
+    if (!this._navItems || !this.hass?.connection) return;
+
+    const nextSubscriptionKey = this._getBadgeSubscriptionKey();
+    if (!nextSubscriptionKey) {
+      if (this._badgeSubscriptionKey) {
+        this._unsubscribeBadgeTemplates();
+      }
+      return;
+    }
+
+    if (this._badgeSubscriptionKey !== nextSubscriptionKey) {
+      this._subscribeToBadgeTemplates(nextSubscriptionKey);
     }
   }
 
   _handleBrowserEvents() {
-    // Force close menu on any navigation
     this._openMenu = null;
 
-    // Small delay to allow browser to complete history update
     setTimeout(() => {
       this._currentPath = window.location.pathname;
       this._currentHash = window.location.hash;
@@ -77,44 +96,231 @@ class FloatingNavbar extends LitElement {
     }
   }
 
+  _consumeEvent(e) {
+    e.stopPropagation();
+  }
+
   setConfig(config) {
     if (!config.items) throw new Error('You need to define a list of items');
     this._config = config;
-    this._navItems = config.items.map((item, index) => ({
-      ...item,
-      id: item.id || `item-${index}`
-    }));
+    this._navItems = this._normalizeItems(config.items);
   }
 
-  _evaluateBadge(item) {
+  _normalizeItems(items, parentId = 'item') {
+    return items.map((item, index) => {
+      const normalizedId = item.id || `${parentId}-${index}`;
+      return {
+        ...item,
+        id: normalizedId,
+        sub_items: Array.isArray(item.sub_items)
+          ? this._normalizeItems(item.sub_items, `${normalizedId}-sub`)
+          : undefined,
+      };
+    });
+  }
+
+  _getAllItems(items = this._navItems || []) {
+    return items.flatMap((item) => [
+      item,
+      ...(Array.isArray(item.sub_items) ? this._getAllItems(item.sub_items) : []),
+    ]);
+  }
+
+  _isTemplate(value) {
+    return typeof value === 'string' && (value.includes('{{') || value.includes('{%'));
+  }
+
+  _getBadgeTemplates(item) {
+    if (Array.isArray(item.badge_templates) && item.badge_templates.length > 0) {
+      return item.badge_templates.filter((template) => typeof template === 'string');
+    }
+
+    if (typeof item.badge === 'string' && item.badge) {
+      return [item.badge];
+    }
+
+    return [];
+  }
+
+  _getBadgeDisplay(item) {
+    return item.badge_display || 'dot';
+  }
+
+  _isTruthyTemplateResult(result) {
+    if (result === true) return true;
+    if (typeof result === 'number') return result > 0;
+    if (typeof result === 'string') {
+      const normalized = result.trim().toLowerCase();
+      return normalized === 'true' || normalized === 'on' || (normalized !== '' && normalized !== 'false' && normalized !== 'off' && normalized !== '0');
+    }
+    return false;
+  }
+
+  _getBadgeContent(item, trueCount) {
+    switch (this._getBadgeDisplay(item)) {
+      case 'count':
+        return String(trueCount);
+      case 'exclamation':
+        return '!';
+      case 'dot':
+      default:
+        return '';
+    }
+  }
+
+  _getDefaultBadgeState() {
+    return { visible: false, content: '' };
+  }
+
+  _getBadgeState(item) {
+    const templateBadges = this._getBadgeTemplates(item);
+    if (templateBadges.length > 0) {
+      return this._badgeStates[item.id] || this._getDefaultBadgeState();
+    }
+
+    const legacyVisible = this._evaluateLegacyBadge(item);
+    if (!legacyVisible) {
+      return this._getDefaultBadgeState();
+    }
+
+    return {
+      visible: true,
+      content: this._getBadgeContent(item, 1),
+    };
+  }
+
+  _evaluateLegacyBadge(item) {
+    if (!this.hass) return false;
+
     if (item.badge_template) {
       try {
         const func = new Function('states', 'user', 'hass', `return ${item.badge_template}`);
-        return func(this.hass.states, this.hass.user, this.hass);
-      } catch (e) { return false; }
+        return this._isTruthyTemplateResult(func(this.hass.states, this.hass.user, this.hass));
+      } catch (e) {
+        return false;
+      }
     }
+
     if (item.badge_entity) {
       const stateObj = this.hass.states[item.badge_entity];
       if (!stateObj) return false;
       return stateObj.state === 'on' || Number(stateObj.state) > 0;
     }
+
     return false;
+  }
+
+  _initializeBadgeStateCache() {
+    const nextStates = {};
+    this._badgeRuleResults = {};
+
+    this._getAllItems().forEach((item) => {
+      if (this._getBadgeTemplates(item).length > 0) {
+        nextStates[item.id] = this._badgeStates[item.id] || this._getDefaultBadgeState();
+        this._badgeRuleResults[item.id] = new Array(this._getBadgeTemplates(item).length).fill(false);
+      }
+    });
+
+    this._badgeStates = nextStates;
+    this._badgeSubscriptionKey = '';
+  }
+
+  _getBadgeSubscriptionKey() {
+    const templateItems = this._getAllItems()
+      .map((item) => ({ id: item.id, templates: this._getBadgeTemplates(item) }))
+      .filter((item) => item.templates.length > 0);
+
+    return templateItems.length ? JSON.stringify(templateItems) : '';
+  }
+
+  _unsubscribeBadgeTemplates() {
+    this._badgeTemplateUnsubscribers.forEach((unsubscribe) => unsubscribe());
+    this._badgeTemplateUnsubscribers = [];
+    this._badgeSubscriptionToken += 1;
+    this._badgeSubscriptionKey = '';
+  }
+
+  async _subscribeToBadgeTemplates(subscriptionKey) {
+    this._unsubscribeBadgeTemplates();
+    if (!this.hass?.connection) return;
+
+    this._badgeSubscriptionKey = subscriptionKey;
+    const token = this._badgeSubscriptionToken;
+    const templateItems = this._getAllItems().filter((item) => this._getBadgeTemplates(item).length > 0);
+    const subscriptions = [];
+
+    templateItems.forEach((item) => {
+      const badgeTemplates = this._getBadgeTemplates(item);
+      this._badgeRuleResults[item.id] = new Array(badgeTemplates.length).fill(false);
+      this._updateBadgeState(item.id, item);
+
+      badgeTemplates.forEach((badgeTemplate, badgeIndex) => {
+        if (this._isTemplate(badgeTemplate)) {
+          subscriptions.push(
+            this.hass.connection.subscribeMessage(
+              (message) => {
+                if (token !== this._badgeSubscriptionToken) return;
+                this._setBadgeRuleResult(item.id, badgeIndex, this._isTruthyTemplateResult(message.result), item);
+              },
+              { type: 'render_template', template: badgeTemplate }
+            ).then((unsubscribe) => {
+              if (token !== this._badgeSubscriptionToken) {
+                unsubscribe();
+                return;
+              }
+              this._badgeTemplateUnsubscribers.push(unsubscribe);
+            }).catch((error) => {
+              console.error('[MySmart Floating Navbar] Badge template error:', error);
+            })
+          );
+        } else {
+          this._setBadgeRuleResult(item.id, badgeIndex, this._isTruthyTemplateResult(badgeTemplate), item);
+        }
+      });
+    });
+
+    await Promise.all(subscriptions);
+  }
+
+  _setBadgeRuleResult(itemId, ruleIndex, value, item) {
+    const currentResults = this._badgeRuleResults[itemId] || [];
+    if (currentResults[ruleIndex] === value) return;
+
+    const nextResults = [...currentResults];
+    nextResults[ruleIndex] = value;
+    this._badgeRuleResults[itemId] = nextResults;
+    this._updateBadgeState(itemId, item);
+  }
+
+  _updateBadgeState(itemId, item) {
+    const trueCount = (this._badgeRuleResults[itemId] || []).filter(Boolean).length;
+    const isVisible = trueCount > 0;
+    const content = isVisible ? this._getBadgeContent(item, trueCount) : '';
+    const currentState = this._badgeStates[itemId] || this._getDefaultBadgeState();
+
+    if (currentState.visible === isVisible && currentState.content === content) {
+      return;
+    }
+
+    this._badgeStates = {
+      ...this._badgeStates,
+      [itemId]: { visible: isVisible, content },
+    };
   }
 
   _checkUserVisibility(item) {
     if (!item.users) return true;
     if (!this.hass || !this.hass.user) return true;
-    return item.users.some(u => u.toLowerCase() === this.hass.user.name.toLowerCase());
+    return item.users.some((u) => u.toLowerCase() === this.hass.user.name.toLowerCase());
   }
 
   _handleAction(item) {
     if (item.sub_items) {
-      // Toggle menu: If clicking the same one, close it. If new, open it.
       this._openMenu = this._openMenu === item.id ? null : item.id;
       return;
     }
 
-    this._openMenu = null; // Close menu on regular action
+    this._openMenu = null;
 
     if (!item.tap_action) return;
     const action = item.tap_action;
@@ -123,10 +329,8 @@ class FloatingNavbar extends LitElement {
       const path = action.navigation_path;
       if (path) {
         if (path.includes('#')) {
-          // Hash navigation
           const targetHash = path.substring(path.indexOf('#'));
           if (this._currentHash === targetHash) {
-            // If already there, strip hash (toggle behavior)
             window.history.pushState(null, '', window.location.pathname);
             this._currentHash = '';
           } else {
@@ -135,72 +339,69 @@ class FloatingNavbar extends LitElement {
           }
           window.dispatchEvent(new Event('hashchange'));
         } else {
-          // Standard navigation
           window.history.pushState(null, '', path);
         }
-        // Notify HA and Browser
         window.dispatchEvent(new Event('location-changed', { bubbles: true, composed: true }));
       }
-    }
-    else if (action.action === 'call-service') {
+    } else if (action.action === 'call-service') {
       const [domain, service] = action.service.split('.');
       this.hass.callService(domain, service, action.service_data || action.data);
-    }
-    else if (action.action === 'fire-dom-event') {
+    } else if (action.action === 'fire-dom-event') {
       const event = new Event('ll-custom', { bubbles: true, composed: true });
       event.detail = action;
       this.dispatchEvent(event);
-    }
-    else if (action.action === 'toggle-menu') {
+    } else if (action.action === 'toggle-menu') {
       this.dispatchEvent(new Event('hass-toggle-menu', { bubbles: true, composed: true }));
-    }
-    else if (action.action === 'url') {
+    } else if (action.action === 'url') {
       window.open(action.url_path);
     }
   }
 
-  // --- REVISED: Exclusive Active Logic ---
   _isActive(item) {
-    // 1. If a menu is open, ONLY the menu items (parent or child) can be active.
-    //    This prevents the "Current Page" button from staying lit while a menu is open.
     if (this._openMenu) {
-      if (item.id === this._openMenu) return true; // It's the open menu parent
-      if (item.sub_items && item.sub_items.some(sub => this._isActive(sub))) return true; // It contains active child
-      // Note: We deliberately DO NOT check path logic here. 
-      // If a menu is open, path logic is suppressed.
+      if (item.id === this._openMenu) return true;
+      if (item.sub_items && item.sub_items.some((sub) => this._isActive(sub))) return true;
       return false;
     }
 
-    // 2. Manual/Template Overrides
     if (item.active === true) return true;
     if (item.active_template) {
       try {
         const func = new Function('states', 'user', 'hass', 'path', 'hash', `return ${item.active_template}`);
         return func(this.hass.states, this.hass.user, this.hass, this._currentPath, this._currentHash);
-      } catch (e) { return false; }
+      } catch (e) {
+        return false;
+      }
     }
 
-    // 3. Sub-items logic (Recursive check for closed menus)
     if (item.sub_items) {
-      return item.sub_items.some(sub => this._isActive(sub));
+      return item.sub_items.some((sub) => this._isActive(sub));
     }
 
-    // 4. Standard Path Logic
     if (item.tap_action && item.tap_action.navigation_path) {
       const path = item.tap_action.navigation_path;
-
-      // Hash matching
       if (path.includes('#')) {
         return path.endsWith(this._currentHash) && this._currentHash !== '';
       }
 
-      // Path matching (Normalized to ignore trailing slashes)
-      const current = this._currentPath.replace(/\/$/, "");
-      const target = path.replace(/\/$/, "");
+      const current = this._currentPath.replace(/\/$/, '');
+      const target = path.replace(/\/$/, '');
       return current === target;
     }
 
     return false;
+  }
+
+  _renderBadge(item, badgeState, extraClass = '') {
+    if (!badgeState.visible) return html``;
+
+    const classes = [
+      'badge',
+      badgeState.content ? 'badge--with-content' : 'badge--dot',
+      extraClass,
+    ].filter(Boolean).join(' ');
+
+    return html`<span class="${classes}">${badgeState.content}</span>`;
   }
 
   render() {
@@ -222,44 +423,49 @@ class FloatingNavbar extends LitElement {
           ${this._navItems.map((item) => {
       if (!this._checkUserVisibility(item)) return html``;
 
-      // Determine active state using the new logic
       const isActive = this._isActive(item);
-      const showBadge = this._evaluateBadge(item);
+      const badgeState = this._getBadgeState(item);
       const isMenuOpen = this._openMenu === item.id;
 
       return html`
               <div class="nav-item-wrapper">
                 ${item.sub_items && isMenuOpen ? html`
                   <div class="sub-menu">
-                    ${item.sub_items.map(sub => {
+                    ${item.sub_items.map((sub) => {
         if (!this._checkUserVisibility(sub)) return html``;
-        // For sub-items, we still check path logic to highlight current choice
-        // But we bypass the top-level "_isActive" suppression logic manually here
+
         let isSubActive = false;
         if (sub.tap_action && sub.tap_action.navigation_path) {
-          const current = this._currentPath.replace(/\/$/, "");
-          const target = sub.tap_action.navigation_path.replace(/\/$/, "");
+          const current = this._currentPath.replace(/\/$/, '');
+          const target = sub.tap_action.navigation_path.replace(/\/$/, '');
           isSubActive = current === target;
         }
 
+        const subBadgeState = this._getBadgeState(sub);
+
         return html`
-                            <div class="sub-menu-item ${!sub.name ? 'icon-only' : ''} ${isSubActive ? 'active' : ''}" 
+                            <div class="sub-menu-item ${!sub.name ? 'icon-only' : ''} ${isSubActive ? 'active' : ''}"
+                                 @pointerdown=${this._consumeEvent}
                                  @click=${(e) => { e.stopPropagation(); this._handleAction(sub); }}>
-                              <ha-icon icon="${sub.icon}"></ha-icon>
-                              ${sub.name ? html`<span>${sub.name}</span>` : ''}
+                              <div class="sub-menu-item-main">
+                                <ha-icon icon="${sub.icon}"></ha-icon>
+                                ${sub.name ? html`<span>${sub.name}</span>` : ''}
+                              </div>
+                              ${this._renderBadge(sub, subBadgeState, 'badge--submenu')}
                             </div>
                         `;
       })}
                   </div>
                 ` : ''}
 
-                <div 
-                  class="nav-item ${isActive ? 'active' : ''}" 
+                <div
+                  class="nav-item ${isActive ? 'active' : ''}"
+                  @pointerdown=${this._consumeEvent}
                   @click=${() => this._handleAction(item)}
                 >
                   <div class="icon-container">
-                      <ha-icon icon="${item.icon}"></ha-icon>
-                      ${showBadge ? html`<div class="badge"></div>` : ''}
+                    <ha-icon icon="${item.icon}"></ha-icon>
+                    ${this._renderBadge(item, badgeState)}
                   </div>
                   ${item.name && !item.hide_name ? html`<span class="title">${item.name}</span>` : ''}
                 </div>
@@ -291,7 +497,7 @@ class FloatingNavbar extends LitElement {
         transform: translateX(-50%);
         width: auto;
         max-width: 600px;
-        z-index: var(--z-index, 6);
+        z-index: var(--z-index, 9999);
       }
       .navbar-container {
         display: flex;
@@ -300,7 +506,7 @@ class FloatingNavbar extends LitElement {
         backdrop-filter: blur(var(--navbar-blur));
         -webkit-backdrop-filter: blur(var(--navbar-blur));
         border-radius: 35px;
-        padding: 10px 16px; 
+        padding: 10px 16px;
         width: var(--navbar-width);
         box-shadow: 0px 4px 20px rgba(0,0,0,0.15);
         border: 1px solid rgba(255,255,255,0.2);
@@ -308,14 +514,16 @@ class FloatingNavbar extends LitElement {
       }
       .floating-layer.preview-mode {
         position: absolute;
-        bottom: 0; left: 0;
+        bottom: 0;
+        left: 0;
         transform: none;
-        width: 100%; max-width: 100%;
+        width: 100%;
+        max-width: 100%;
       }
       :host-context(hui-card-preview) {
         z-index: 1 !important;
         margin-left: 0 !important;
-        height: auto; 
+        height: auto;
         display: block;
         position: relative;
       }
@@ -323,7 +531,7 @@ class FloatingNavbar extends LitElement {
         position: relative;
         display: flex;
         justify-content: center;
-        flex: 1; 
+        flex: 1;
       }
       .nav-item {
         display: flex;
@@ -343,43 +551,92 @@ class FloatingNavbar extends LitElement {
         transform: scale(1.05);
       }
       .nav-item.active::after {
-        content: ''; position: absolute; bottom: 2px;
-        width: 4px; height: 4px;
+        content: '';
+        position: absolute;
+        bottom: 2px;
+        width: 4px;
+        height: 4px;
         background: var(--navbar-active-color);
         border-radius: 50%;
       }
       ha-icon { --mdc-icon-size: var(--icon-size); }
       .title { font-size: 10px; margin-top: 4px; font-weight: 500; }
-      .icon-container { position: relative; display: flex; align-items: center; justify-content: center; }
+      .icon-container {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
       .badge {
-        position: absolute; top: -2px; right: -2px;
-        width: 8px; height: 8px;
-        background-color: var(--error-color);
-        border-radius: 50%;
-        border: 1px solid var(--navbar-bg);
+        position: absolute;
+        top: -3px;
+        right: -5px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0;
+        border-radius: 999px;
+        background-color: var(--error-color, #db4437);
+        color: var(--text-primary-color, #fff);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1;
+        pointer-events: none;
+        box-sizing: border-box;
+      }
+      .badge--with-content {
+        padding: 0 5px;
+      }
+      .badge--dot {
+        min-width: 12px;
+        height: 12px;
+        padding: 0;
+      }
+      .badge--submenu {
+        position: static;
+        margin-left: 10px;
+        flex-shrink: 0;
+        border-color: transparent;
       }
       .sub-menu {
-        position: absolute; bottom: 75px; left: 50%;
+        position: absolute;
+        bottom: 75px;
+        left: 50%;
         transform: translateX(-50%);
         background: var(--navbar-bg);
         border-radius: 16px;
         padding: 8px;
         box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
-        display: flex; flex-direction: column; gap: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
         animation: fadeUp 0.2s ease-out;
-        z-index: 1000;
+        z-index: calc(var(--z-index, 9999) + 1);
         border: 1px solid rgba(255,255,255,0.2);
         backdrop-filter: blur(var(--navbar-blur));
         -webkit-backdrop-filter: blur(var(--navbar-blur));
       }
       .sub-menu-item {
-        display: flex; align-items: center; gap: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
         padding: 10px 12px;
-        border-radius: 8px; cursor: pointer;
+        border-radius: 8px;
+        cursor: pointer;
         white-space: nowrap;
         color: var(--navbar-color);
       }
-      .sub-menu-item.icon-only { justify-content: center; }
+      .sub-menu-item-main {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .sub-menu-item.icon-only {
+        justify-content: center;
+      }
       .sub-menu-item:hover { background: rgba(0,0,0,0.05); color: var(--navbar-active-color); }
       .sub-menu-item span { font-size: 14px; font-weight: 500; }
       .sub-menu-item.active {
@@ -396,4 +653,4 @@ class FloatingNavbar extends LitElement {
 }
 customElements.define('mysmart-floating-navbar', FloatingNavbar);
 window.customCards = window.customCards || [];
-window.customCards.push({ type: "mysmart-floating-navbar", name: "MySmart Floating Navbar", description: "A floating bottom navigation bar." });
+window.customCards.push({ type: 'mysmart-floating-navbar', name: 'MySmart Floating Navbar', description: 'A floating bottom navigation bar.' });
