@@ -1,4 +1,6 @@
 import { LitElement, html, css } from 'lit';
+import { tokens, fontInherit } from 'mysmart-shared';
+import { MySmartFloatingNavbarEditor } from './mysmart-floating-navbar-editor.js';
 
 class FloatingNavbar extends LitElement {
   static get properties() {
@@ -98,6 +100,14 @@ class FloatingNavbar extends LitElement {
 
   _consumeEvent(e) {
     e.stopPropagation();
+  }
+
+  static getConfigElement() {
+    return document.createElement('mysmart-floating-navbar-editor');
+  }
+
+  static getStubConfig() {
+    return { items: [{ name: 'Home', icon: 'mdi:home', tap_action: { action: 'navigate', navigation_path: '/' } }] };
   }
 
   setConfig(config) {
@@ -411,10 +421,10 @@ class FloatingNavbar extends LitElement {
 
     return html`
       <div class="floating-layer ${isPreview ? 'preview-mode' : ''}" style="
-        --navbar-bg: ${styles.background || '#ffffff'};
+        --navbar-bg: ${styles.background || 'color-mix(in srgb, var(--mysmart-surface) 88%, transparent)'};
         --navbar-blur: ${styles.blur || '10px'};
-        --navbar-color: ${styles.color || '#454545'};
-        --navbar-active-color: ${styles.active_color || '#000000'};
+        --navbar-color: ${styles.color || 'var(--mysmart-on-surface-variant)'};
+        --navbar-active-color: ${styles.active_color || 'var(--mysmart-on-surface)'};
         --navbar-width: ${styles.width || '100%'};
         --icon-size: ${styles.icon_size || '24px'};
         --button-padding: ${styles.button_padding || '6px'};
@@ -478,7 +488,7 @@ class FloatingNavbar extends LitElement {
   }
 
   static get styles() {
-    return css`
+    return [tokens, fontInherit, css`
       :host {
         display: block;
         width: 100%;
@@ -505,11 +515,11 @@ class FloatingNavbar extends LitElement {
         background: var(--navbar-bg);
         backdrop-filter: blur(var(--navbar-blur));
         -webkit-backdrop-filter: blur(var(--navbar-blur));
-        border-radius: 35px;
+        border-radius: var(--mysmart-radius-card);
         padding: 10px 16px;
         width: var(--navbar-width);
-        box-shadow: 0px 4px 20px rgba(0,0,0,0.15);
-        border: 1px solid rgba(255,255,255,0.2);
+        box-shadow: var(--mysmart-elevation-overlay);
+        border: 1px solid color-mix(in srgb, var(--mysmart-on-surface) 10%, transparent);
         box-sizing: border-box;
       }
       .floating-layer.preview-mode {
@@ -542,9 +552,9 @@ class FloatingNavbar extends LitElement {
         color: var(--navbar-color);
         transition: all 0.2s ease;
         padding: var(--button-padding);
-        border-radius: 12px;
+        border-radius: var(--mysmart-radius-m);
       }
-      .nav-item:hover { opacity: 1; background-color: rgba(255,255,255,0.1); }
+      .nav-item:hover { opacity: 1; background-color: var(--mysmart-surface-container-high); }
       .nav-item.active {
         color: var(--navbar-active-color);
         opacity: 1;
@@ -560,7 +570,7 @@ class FloatingNavbar extends LitElement {
         border-radius: 50%;
       }
       ha-icon { --mdc-icon-size: var(--icon-size); }
-      .title { font-size: 10px; margin-top: 4px; font-weight: 500; }
+      .title { font-size: var(--mysmart-text-label-s); margin-top: 4px; font-weight: var(--mysmart-weight-medium); }
       .icon-container {
         position: relative;
         display: flex;
@@ -574,14 +584,14 @@ class FloatingNavbar extends LitElement {
         min-width: 18px;
         height: 18px;
         padding: 0;
-        border-radius: 999px;
-        background-color: var(--error-color, #db4437);
-        color: var(--text-primary-color, #fff);
+        border-radius: var(--mysmart-radius-pill);
+        background-color: var(--mysmart-error);
+        color: var(--mysmart-on-primary);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 10px;
-        font-weight: 700;
+        font-size: var(--mysmart-text-label-s);
+        font-weight: var(--mysmart-weight-bold);
         line-height: 1;
         pointer-events: none;
         box-sizing: border-box;
@@ -606,15 +616,15 @@ class FloatingNavbar extends LitElement {
         left: 50%;
         transform: translateX(-50%);
         background: var(--navbar-bg);
-        border-radius: 16px;
+        border-radius: var(--mysmart-radius-l);
         padding: 8px;
-        box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+        box-shadow: var(--mysmart-elevation-overlay);
         display: flex;
         flex-direction: column;
         gap: 6px;
         animation: fadeUp 0.2s ease-out;
         z-index: calc(var(--z-index, 9999) + 1);
-        border: 1px solid rgba(255,255,255,0.2);
+        border: 1px solid color-mix(in srgb, var(--mysmart-on-surface) 10%, transparent);
         backdrop-filter: blur(var(--navbar-blur));
         -webkit-backdrop-filter: blur(var(--navbar-blur));
       }
@@ -624,7 +634,7 @@ class FloatingNavbar extends LitElement {
         justify-content: space-between;
         gap: 12px;
         padding: 10px 12px;
-        border-radius: 8px;
+        border-radius: var(--mysmart-radius-s);
         cursor: pointer;
         white-space: nowrap;
         color: var(--navbar-color);
@@ -637,20 +647,23 @@ class FloatingNavbar extends LitElement {
       .sub-menu-item.icon-only {
         justify-content: center;
       }
-      .sub-menu-item:hover { background: rgba(0,0,0,0.05); color: var(--navbar-active-color); }
-      .sub-menu-item span { font-size: 14px; font-weight: 500; }
+      .sub-menu-item:hover { background: var(--mysmart-surface-container); color: var(--navbar-active-color); }
+      .sub-menu-item span { font-size: var(--mysmart-text-body); font-weight: var(--mysmart-weight-medium); }
       .sub-menu-item.active {
         color: var(--navbar-active-color);
-        background: rgba(0,0,0,0.05);
-        font-weight: bold;
+        background: var(--mysmart-surface-container);
+        font-weight: var(--mysmart-weight-bold);
       }
       @keyframes fadeUp {
         from { opacity: 0; transform: translate(-50%, 10px); }
         to { opacity: 1; transform: translate(-50%, 0); }
       }
-    `;
+    `];
   }
 }
 customElements.define('mysmart-floating-navbar', FloatingNavbar);
+if (!customElements.get('mysmart-floating-navbar-editor')) {
+  customElements.define('mysmart-floating-navbar-editor', MySmartFloatingNavbarEditor);
+}
 window.customCards = window.customCards || [];
 window.customCards.push({ type: 'mysmart-floating-navbar', name: 'MySmart Floating Navbar', description: 'A floating bottom navigation bar.' });

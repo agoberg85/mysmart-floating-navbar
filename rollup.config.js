@@ -8,6 +8,8 @@ export default {
         sourcemap: true,
     },
     plugins: [
-        nodeResolve(),
+        // dedupe: mysmart-shared lives outside this folder, so make its 'lit'
+        // import resolve to this card's copy (one Lit in the bundle).
+        nodeResolve({ dedupe: ['lit'] }),
     ],
 };

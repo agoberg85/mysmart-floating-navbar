@@ -24,6 +24,740 @@ const t=globalThis,i$1=t=>t,s$1=t.trustedTypes,e=s$1?s$1.createPolicy("lit-html"
  * SPDX-License-Identifier: BSD-3-Clause
  */const s=globalThis;class i extends y$1{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0;}createRenderRoot(){const t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){const r=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=D(r,this.renderRoot,this.renderOptions);}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(true);}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(false);}render(){return E}}i._$litElement$=true,i["finalized"]=true,s.litElementHydrateSupport?.({LitElement:i});const o=s.litElementPolyfillSupport;o?.({LitElement:i});(s.litElementVersions??=[]).push("4.2.2");
 
+/**
+ * MySmart design tokens.
+ *
+ * Every token resolves to a Home Assistant theme variable first and only
+ * falls back to a fixed value when the theme doesn't define one. That way a
+ * custom theme (font, radius, colours) flows into every card automatically.
+ *
+ * Cards should consume these tokens (directly or as fallbacks for their own
+ * card-specific variables) instead of hard-coding px sizes, radii or hex colours.
+ *
+ * Notes:
+ * - Font: follows the HA theme. A theme that sets --primary-font-family or
+ *   --ha-font-family-body (e.g. 'Space Grotesk') applies to every card.
+ * - --mysmart-text-display-l is for full-card hero numbers (timer, big clock).
+ * - --mysmart-text-display is for hero numbers (temperature, timer, energy
+ *   totals). It scales with card width when the card sets
+ *   container-type: inline-size (cardShell does).
+ * - --mysmart-radius-inner is the concentric radius for surfaces sitting
+ *   inside the card padding (card radius minus padding, min 8px).
+ * - --mysmart-on-primary is text/icons on a primary-filled surface. It uses
+ *   the solid card colour, not --text-primary-color, which many themes set
+ *   to a light grey.
+ * - Named colours map to HA's built-in colour variables, which themes such
+ *   as My SmartHome override.
+ * - --mysmart-elevation-overlay is only for floating UI (popups, navbar,
+ *   menus). Cards follow the theme's --ha-card-box-shadow.
+ *
+ * Keep comments out of the CSS template: Lit ships css`` text as-is, so
+ * comments inside it end up in every card bundle.
+ */
+const tokens = i$3`
+  :host {
+    --mysmart-font-family: var(--ha-font-family-body, var(--primary-font-family, inherit));
+    --mysmart-font-family-heading: var(--ha-font-family-heading, var(--mysmart-font-family));
+
+    --mysmart-text-label-s: 11px;
+    --mysmart-text-label: var(--ha-font-size-s, 12px);
+    --mysmart-text-body: var(--ha-font-size-m, 14px);
+    --mysmart-text-title: var(--ha-font-size-l, 16px);
+    --mysmart-text-title-l: var(--ha-font-size-xl, 20px);
+    --mysmart-text-headline: var(--ha-font-size-2xl, 24px);
+    --mysmart-text-headline-l: var(--ha-font-size-4xl, 32px);
+    --mysmart-text-display: clamp(36px, 14cqi, 64px);
+    --mysmart-text-display-l: clamp(64px, 24cqi, 120px);
+
+    --mysmart-weight-display: 300;
+    --mysmart-weight-regular: var(--ha-font-weight-normal, 400);
+    --mysmart-weight-medium: var(--ha-font-weight-medium, 500);
+    --mysmart-weight-bold: var(--ha-font-weight-bold, 600);
+
+    --mysmart-line-height-tight: 1.2;
+    --mysmart-line-height-normal: 1.45;
+
+    --mysmart-card-padding: 16px;
+    --mysmart-radius-card: var(--ha-card-border-radius, 32px);
+    --mysmart-radius-inner: max(8px, calc(var(--mysmart-radius-card) - var(--mysmart-card-padding)));
+    --mysmart-radius-xl: 28px;
+    --mysmart-radius-l: 20px;
+    --mysmart-radius-m: 12px;
+    --mysmart-radius-s: 8px;
+    --mysmart-radius-pill: 999px;
+
+    --mysmart-space-1: 4px;
+    --mysmart-space-2: 8px;
+    --mysmart-space-3: 12px;
+    --mysmart-space-4: 16px;
+    --mysmart-space-5: 24px;
+    --mysmart-space-6: 32px;
+
+    --mysmart-on-surface: var(--primary-text-color, #e1e1e1);
+    --mysmart-on-surface-variant: var(--secondary-text-color, #9e9e9e);
+    --mysmart-on-surface-disabled: var(--disabled-text-color, #6f6f6f);
+    --mysmart-primary: var(--primary-color, #03a9f4);
+    --mysmart-on-primary: var(--card-background-color, #1c1c1c);
+    --mysmart-surface: var(--ha-card-background, var(--card-background-color, #1c1c1c));
+    --mysmart-surface-container: color-mix(in srgb, var(--mysmart-on-surface) 6%, transparent);
+    --mysmart-surface-container-high: color-mix(in srgb, var(--mysmart-on-surface) 12%, transparent);
+    --mysmart-surface-container-highest: color-mix(in srgb, var(--mysmart-on-surface) 18%, transparent);
+    --mysmart-outline: var(--divider-color, rgba(127, 127, 127, 0.2));
+    --mysmart-error: var(--error-color, #db4437);
+    --mysmart-warning: var(--warning-color, #ffa600);
+    --mysmart-success: var(--success-color, #43a047);
+
+    --mysmart-color-red: var(--red-color, #f44336);
+    --mysmart-color-orange: var(--orange-color, #ff9800);
+    --mysmart-color-yellow: var(--yellow-color, #ffeb3b);
+    --mysmart-color-green: var(--green-color, #4caf50);
+    --mysmart-color-blue: var(--blue-color, #2196f3);
+    --mysmart-color-purple: var(--purple-color, #926bc7);
+    --mysmart-color-grey: var(--grey-color, #9e9e9e);
+
+    --mysmart-elevation-overlay: 0 8px 24px rgba(0, 0, 0, 0.2);
+
+    --mysmart-duration-short: 150ms;
+    --mysmart-duration-medium: 250ms;
+    --mysmart-duration-long: 400ms;
+    --mysmart-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+    --mysmart-easing-emphasized: cubic-bezier(0.3, 0, 0, 1);
+  }
+`;
+
+/**
+ * Makes form controls and SVG text use the card font.
+ *
+ * Browsers don't let <button>, <input>, <select> and <textarea> inherit the
+ * font by default, so without this a theme font such as Space Grotesk shows
+ * up in the card text but not in its buttons or inputs. SVG <text> also needs
+ * it set explicitly in some browsers.
+ *
+ * Safe to add to any card: it only changes elements that would otherwise fall
+ * back to the browser's system font.
+ */
+const fontInherit = i$3`
+  :host {
+    font-family: var(--mysmart-font-family);
+  }
+  button,
+  input,
+  select,
+  textarea,
+  optgroup {
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  svg text {
+    font-family: var(--mysmart-font-family);
+  }
+`;
+
+/**
+ * Editor helpers for the MySmart cards.
+ *
+ * Standard: every card editor is an ha-form schema made of collapsible
+ * sections (ha-form `type: 'expandable'`) with a leading icon, in this order:
+ *
+ *   1. Entity / source   (expanded by default)
+ *   2. Content           show_* toggles, titles, limits
+ *   3. card-specific sections
+ *   4. Interactions      tap / hold / double-tap
+ *   5. Colors
+ *   6. Appearance        radius, padding, size, background
+ *   7. Advanced
+ *
+ * Sections use `flatten: true`, so the YAML stays flat and grouping fields
+ * never changes the stored config.
+ */
+
+/** Standard icons, so the same section looks the same in every card. */
+const SECTION_ICONS = Object.freeze({
+  entity: 'mdi:database',
+  content: 'mdi:text-short',
+  layout: 'mdi:view-dashboard-outline',
+  interactions: 'mdi:gesture-tap',
+  colors: 'mdi:palette-outline',
+  appearance: 'mdi:card-outline',
+  animation: 'mdi:animation-outline',
+  notification: 'mdi:bell-outline',
+  advanced: 'mdi:cog-outline',
+});
+
+/**
+ * One collapsible editor section.
+ * @param {string} key      unique section key; the header label is looked up as `section_<key>`
+ * @param {Array}  schema   ha-form schema entries inside the section
+ * @param {object} [opts]
+ * @param {string} [opts.title]    fixed header text (skips the label lookup)
+ * @param {string} [opts.icon]     mdi icon (defaults to SECTION_ICONS[key])
+ * @param {boolean} [opts.expanded]
+ */
+function section(key, schema, { title, icon, expanded = false } = {}) {
+  const fields = schema.filter(Boolean);
+  // A section with nothing in it (e.g. all fields hidden for the current mode)
+  // is dropped; editors filter out the resulting null.
+  if (!fields.length) return null;
+  return {
+    type: 'expandable',
+    name: `section_${key}`,
+    flatten: true,
+    // Without a title, HA asks computeLabel for `section_<key>`, so
+    // createLabels() can name the section (falling back to a humanised key).
+    ...(title ? { title } : {}),
+    icon: icon ?? SECTION_ICONS[key] ?? 'mdi:tune-variant',
+    expanded,
+    schema: fields,
+  };
+}
+
+/** Lays fields out side by side (ha-form grid, two columns on wide editors). */
+function grid(schema) {
+  return { type: 'grid', name: '', schema: schema.filter(Boolean) };
+}
+
+/* ---------------- Field builders ---------------- */
+
+const field = {
+  entity: (name = 'entity', { domain, required = false, multiple = false } = {}) => ({
+    name,
+    required,
+    selector: { entity: { ...(domain ? { domain } : {}), ...(multiple ? { multiple } : {}) } },
+  }),
+  text: (name, { required = false, multiline = false } = {}) => ({
+    name,
+    required,
+    selector: { text: multiline ? { multiline: true } : {} },
+  }),
+  icon: (name = 'icon') => ({ name, selector: { icon: {} } }),
+  boolean: (name) => ({ name, selector: { boolean: {} } }),
+  number: (name, { min, max, step = 1, unit, mode = 'box' } = {}) => ({
+    name,
+    selector: {
+      number: {
+        mode,
+        step,
+        ...(min !== undefined ? { min } : {}),
+        ...(max !== undefined ? { max } : {}),
+        ...(unit ? { unit_of_measurement: unit } : {}),
+      },
+    },
+  }),
+  /** options: array of strings or { value, label } */
+  select: (name, options, { mode = 'dropdown' } = {}) => ({
+    name,
+    selector: {
+      select: {
+        mode,
+        options: options.map((o) => (typeof o === 'string' ? { value: o, label: humanize(o) } : o)),
+      },
+    },
+  }),
+  /**
+   * Colour field. Stored as a free CSS colour string so existing values like
+   * "#ff8b5e", "rgb(…)" or "var(--primary-color)" keep working.
+   */
+  color: (name) => ({ name, selector: { text: {} } }),
+  action: (name, defaultAction = 'more-info') => ({
+    name,
+    selector: { ui_action: { default_action: defaultAction } },
+  }),
+};
+
+/* ---------------- Labels and helpers ---------------- */
+
+/** Labels shared by every card, so common fields read the same everywhere. */
+const COMMON_LABELS = Object.freeze({
+  entity: 'Entity',
+  entities: 'Entities',
+  name: 'Name',
+  title: 'Title',
+  icon: 'Icon',
+  show_title: 'Show title',
+  show_name: 'Show name',
+  show_icon: 'Show icon',
+  show_state: 'Show state',
+  tap_action: 'Tap action',
+  hold_action: 'Hold action',
+  double_tap_action: 'Double tap action',
+  card_background: 'Card background',
+  text_color: 'Text color',
+  accent_color: 'Accent color',
+  icon_color: 'Icon color',
+  icon_background: 'Icon background',
+  border_radius: 'Corner radius',
+  card_padding: 'Card padding',
+  section_entity: 'Entity',
+  section_content: 'Content',
+  section_layout: 'Layout',
+  section_interactions: 'Interactions',
+  section_colors: 'Colors',
+  section_appearance: 'Appearance',
+  section_animation: 'Animation',
+  section_notification: 'Notification',
+  section_advanced: 'Advanced',
+});
+
+const COMMON_HELPERS = Object.freeze({
+  card_background: 'Any CSS color, e.g. #2f2f2f or var(--ha-card-background). Leave empty to follow the theme.',
+  text_color: 'Any CSS color. Leave empty to follow the theme.',
+  accent_color: 'Any CSS color. Leave empty to use the theme primary color.',
+  icon_color: 'Any CSS color. Leave empty to follow the theme.',
+  border_radius: 'Leave empty to follow the theme (ha-card-border-radius).',
+});
+
+/**
+ * Builds computeLabel / computeHelper for ha-form from the card's own labels,
+ * falling back to the common labels and finally to a humanised key.
+ */
+function createLabels(labels = {}, helpers = {}) {
+  const allLabels = { ...COMMON_LABELS, ...labels };
+  const allHelpers = { ...COMMON_HELPERS, ...helpers };
+  return {
+    computeLabel: (schema) => schema.title ?? allLabels[schema.name] ?? humanize(schema.name),
+    computeHelper: (schema) => allHelpers[schema.name],
+  };
+}
+
+/** "show_album_title" → "Show album title" */
+function humanize(key = '') {
+  const text = String(key).replace(/^section_/, '').replace(/_/g, ' ').trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
+}
+
+/* ---------------- Config plumbing ---------------- */
+
+/** Tells the HA editor the config changed. */
+function fireConfigChanged(element, config) {
+  element.dispatchEvent(
+    new CustomEvent('config-changed', { detail: { config }, bubbles: true, composed: true }),
+  );
+}
+
+/**
+ * A collapsible editor panel for content ha-form can't express, such as lists
+ * of presets. It looks the same as an ha-form `type: 'expandable'` section:
+ * outlined ha-expansion-panel, leading icon in the secondary text colour,
+ * 12px content padding, and 24px between sections.
+ *
+ * Use it between ha-forms inside a `.mysmart-editor` container, which spaces
+ * everything the way ha-form spaces its own sections.
+ */
+function editorPanel({ title, icon, expanded = false, content }) {
+  return b`
+    <ha-expansion-panel outlined .expanded=${expanded}>
+      ${icon ? b`<ha-icon slot="leading-icon" .icon=${icon}></ha-icon>` : A}
+      <div slot="header" role="heading" aria-level="3">${title}</div>
+      <div class="mysmart-panel-content">${content}</div>
+    </ha-expansion-panel>
+  `;
+}
+
+/** Styles for custom editors. Add to the editor element's static styles. */
+const editorStyles = i$3`
+  .mysmart-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .mysmart-editor ha-expansion-panel {
+    display: block;
+    --expansion-panel-content-padding: 0;
+    border-radius: var(--ha-border-radius-md, 12px);
+    --ha-card-border-radius: var(--ha-border-radius-md, 12px);
+  }
+  .mysmart-editor ha-expansion-panel ha-icon[slot='leading-icon'] {
+    color: var(--secondary-text-color);
+  }
+  .mysmart-panel-content {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .mysmart-panel-hint {
+    margin: 0;
+    color: var(--secondary-text-color);
+    font-size: var(--ha-font-size-s, 12px);
+  }
+  .mysmart-list-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+  }
+  .mysmart-list-row.no-lead {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .mysmart-swatch {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--divider-color);
+    border-radius: var(--ha-border-radius-sm, 8px);
+    background: transparent;
+    cursor: pointer;
+  }
+  .mysmart-swatch::-webkit-color-swatch-wrapper {
+    padding: 4px;
+  }
+  .mysmart-swatch::-webkit-color-swatch {
+    border: none;
+    border-radius: 4px;
+  }
+  .mysmart-icon-action {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--secondary-text-color);
+    cursor: pointer;
+    --mdc-icon-size: 20px;
+  }
+  .mysmart-icon-action:hover {
+    background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+    color: var(--primary-text-color);
+  }
+  .mysmart-add-action {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 16px 0 12px;
+    border: 1px solid var(--divider-color);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--primary-color);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    --mdc-icon-size: 18px;
+  }
+  .mysmart-add-action:hover {
+    background: color-mix(in srgb, var(--primary-color) 8%, transparent);
+  }
+`;
+
+/**
+ * A list section: an editable list of objects (navbar items, presets, ...).
+ * Each item gets its own small form, with move up/down, delete and add.
+ * Put it in a createFormEditor schema like any other section.
+ *
+ *   listSection('presets', {
+ *     title: 'Presets',
+ *     icon: 'mdi:timer-cog-outline',
+ *     itemSchema: (item) => [field.text('name'), field.icon('icon')],
+ *     itemTitle: (item, i) => item.name || `Preset ${i + 1}`,
+ *     itemIcon: (item) => item.icon,
+ *     newItem: (items) => ({ name: 'New preset', duration: '05:00' }),
+ *     hint: 'Shown as quick-start buttons.',
+ *     addLabel: 'Add preset',
+ *   })
+ */
+function listSection(key, opts) {
+  return { type: 'mysmart-list', name: key, ...opts };
+}
+
+/**
+ * Builds a card editor element from a schema function.
+ *
+ * Compared to a bare getConfigForm() it adds:
+ * - the form shows the card's defaults, so dropdowns and switches never look
+ *   empty when an option isn't set;
+ * - only values that differ from those defaults are written to the YAML;
+ * - list sections (see listSection) for arrays of objects.
+ *
+ *   const Editor = createFormEditor({
+ *     defaults: { time_format: '24', show_title: false },
+ *     schema: (data) => [section('entity', [...]), ...],
+ *     labels: { time_format: 'Time format' },
+ *     helpers: { time_format: '...' },
+ *   });
+ *
+ * @param {object}   opts
+ * @param {object}   opts.defaults  the card's default config values
+ * @param {Function} opts.schema    (data) => schema; data = defaults + config
+ * @param {object}   [opts.labels]
+ * @param {object}   [opts.helpers]
+ * @param {Function} [opts.prepare]   (config) => config, applied before showing
+ *                                    (e.g. map old option names to new ones)
+ * @param {Function} [opts.normalize] (config) => config, applied before saving
+ */
+function createFormEditor({ defaults = {}, schema, labels = {}, helpers = {}, prepare, normalize }) {
+  const { computeLabel, computeHelper } = createLabels(labels, helpers);
+  const listLabel = (name) => labels[name] ?? humanize(name);
+
+  return class MySmartFormEditor extends i {
+    static properties = { hass: {}, _config: { state: true } };
+
+    static styles = [editorStyles, i$3`
+      .mysmart-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .mysmart-list-header {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        width: 100%;
+        min-width: 0;
+      }
+      .mysmart-list-header .title {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .mysmart-list-header ha-icon.action {
+        color: var(--secondary-text-color);
+        cursor: pointer;
+        --mdc-icon-size: 20px;
+        padding: 6px;
+        border-radius: 50%;
+      }
+      .mysmart-list-header ha-icon.action:hover {
+        background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+        color: var(--primary-text-color);
+      }
+      .mysmart-list-header ha-icon.action[disabled] {
+        opacity: 0.3;
+        pointer-events: none;
+      }
+    `];
+
+    setConfig(config) {
+      this._config = config || {};
+    }
+
+    get _data() {
+      return { ...defaults, ...(prepare ? prepare(this._config) : this._config) };
+    }
+
+    _emit(data) {
+      let config = {};
+      for (const [key, value] of Object.entries(data)) {
+        if (value === undefined || value === '') continue;
+        const isDefault = key in defaults && JSON.stringify(defaults[key]) === JSON.stringify(value);
+        if (!isDefault) config[key] = value;
+      }
+      if (normalize) config = normalize(config);
+      this._config = config;
+      fireConfigChanged(this, config);
+    }
+
+    _formChanged(event) {
+      event.stopPropagation();
+      const data = event.detail?.value;
+      if (data) this._emit(data);
+    }
+
+    _renderForm(entries, data) {
+      return b`
+        <ha-form
+          .hass=${this.hass}
+          .data=${data}
+          .schema=${entries}
+          .computeLabel=${computeLabel}
+          .computeHelper=${computeHelper}
+          @value-changed=${this._formChanged}
+        ></ha-form>
+      `;
+    }
+
+    _renderList(spec, data) {
+      const key = spec.name;
+      const items = Array.isArray(data[key]) ? data[key] : [];
+      const setList = (next) => this._emit({ ...this._data, [key]: next });
+      const stop = (event) => event.stopPropagation();
+      const update = (index, value) => {
+        const next = [...items];
+        next[index] = value;
+        setList(next);
+      };
+      const move = (index, delta) => {
+        const next = [...items];
+        const [item] = next.splice(index, 1);
+        next.splice(index + delta, 0, item);
+        setList(next);
+      };
+
+      return editorPanel({
+        title: spec.title ?? listLabel(`section_${key}`),
+        icon: spec.icon ?? SECTION_ICONS[key] ?? 'mdi:format-list-bulleted',
+        expanded: spec.expanded,
+        content: b`
+          ${spec.hint ? b`<p class="mysmart-panel-hint">${spec.hint}</p>` : A}
+          <div class="mysmart-list">
+            ${items.map((item, index) => b`
+              <ha-expansion-panel outlined>
+                <ha-icon slot="leading-icon" .icon=${(spec.itemIcon && spec.itemIcon(item)) || 'mdi:circle-small'}></ha-icon>
+                <div slot="header" class="mysmart-list-header">
+                  <span class="title">${spec.itemTitle ? spec.itemTitle(item, index) : `Item ${index + 1}`}</span>
+                  <ha-icon class="action" icon="mdi:arrow-up" title="Move up" ?disabled=${index === 0}
+                    @click=${(e) => { stop(e); move(index, -1); }}></ha-icon>
+                  <ha-icon class="action" icon="mdi:arrow-down" title="Move down" ?disabled=${index === items.length - 1}
+                    @click=${(e) => { stop(e); move(index, 1); }}></ha-icon>
+                  <ha-icon class="action" icon="mdi:delete-outline" title="Remove"
+                    @click=${(e) => { stop(e); setList(items.filter((_, i) => i !== index)); }}></ha-icon>
+                </div>
+                <div class="mysmart-panel-content">
+                  <ha-form
+                    .hass=${this.hass}
+                    .data=${item}
+                    .schema=${spec.itemSchema(item).filter(Boolean)}
+                    .computeLabel=${computeLabel}
+                    .computeHelper=${computeHelper}
+                    @value-changed=${(e) => { stop(e); update(index, e.detail.value); }}
+                  ></ha-form>
+                </div>
+              </ha-expansion-panel>
+            `)}
+          </div>
+          <button class="mysmart-add-action" type="button"
+            @click=${() => setList([...items, spec.newItem ? spec.newItem(items) : {}])}>
+            <ha-icon icon="mdi:plus"></ha-icon>
+            ${spec.addLabel ?? 'Add'}
+          </button>
+        `,
+      });
+    }
+
+    render() {
+      if (!this.hass || !this._config) return b``;
+      const data = this._data;
+      const entries = schema(data).filter(Boolean);
+
+      // Plain ha-form entries are grouped into one ha-form; list sections
+      // render between them with the same 24px spacing ha-form uses.
+      const blocks = [];
+      let run = [];
+      for (const entry of entries) {
+        if (entry.type === 'mysmart-list') {
+          if (run.length) blocks.push(this._renderForm(run, data));
+          run = [];
+          blocks.push(this._renderList(entry, data));
+        } else {
+          run.push(entry);
+        }
+      }
+      if (run.length) blocks.push(this._renderForm(run, data));
+
+      return b`<div class="mysmart-editor">${blocks}</div>`;
+    }
+  };
+}
+
+const LABELS = {
+  name: 'Name',
+  icon: 'Icon',
+  hide_name: 'Hide name',
+  tap_action: 'Tap action',
+  users: 'Only show for users',
+  active_template: 'Active when (JavaScript)',
+  badge_display: 'Badge style',
+  badge_templates: 'Badge rules (Jinja)',
+  badge_entity: 'Badge entity',
+  sub_items: 'Sub-items (YAML)',
+  background: 'Background',
+  color: 'Icon and text color',
+  active_color: 'Active color',
+  blur: 'Background blur',
+  width: 'Width',
+  icon_size: 'Icon size',
+  button_padding: 'Button padding',
+  spacer_height: 'Space reserved below content',
+  z_index: 'Stacking order (z-index)',
+  margin_left: 'Left margin',
+  section_items: 'Items',
+};
+
+const HELPERS = {
+  users: 'Leave empty to show the item to everyone.',
+  active_template: 'Optional. E.g. path.startsWith("/lovelace/kitchen"). Leave empty to match the tap action path.',
+  badge_templates: 'The badge shows when any rule is true.',
+  badge_entity: 'Shows a dot while this entity is on.',
+  sub_items: 'Optional list of items that open in a small menu, same fields as an item.',
+  background: 'Leave empty for the default.',
+  blur: 'e.g. 10px.',
+  width: 'e.g. 100% or 480px.',
+  spacer_height: 'Keeps the last cards from hiding behind the bar, e.g. 80px.',
+};
+
+const itemSchema = () => [
+  grid([field.text('name'), field.icon('icon')]),
+  field.action('tap_action', 'navigate'),
+  grid([field.boolean('hide_name'), field.select('badge_display', [
+    { value: 'dot', label: 'Dot' },
+    { value: 'count', label: 'Count true rules' },
+    { value: 'exclamation', label: 'Exclamation mark' },
+  ])]),
+  { name: 'badge_templates', selector: { text: { multiple: true } } },
+  field.entity('badge_entity'),
+  { name: 'users', selector: { text: { multiple: true } } },
+  field.text('active_template'),
+  { name: 'sub_items', selector: { object: {} } },
+];
+
+const schema = () => [
+  listSection('items', {
+    icon: 'mdi:dock-bottom',
+    expanded: true,
+    hint: 'Buttons in the bar, left to right.',
+    itemSchema,
+    itemTitle: (item, i) => item.name || item.tap_action?.navigation_path || `Item ${i + 1}`,
+    itemIcon: (item) => item.icon,
+    newItem: () => ({ name: 'New item', icon: 'mdi:home', tap_action: { action: 'navigate', navigation_path: '/' } }),
+    addLabel: 'Add item',
+  }),
+
+  section('colors', [
+    {
+      type: 'grid',
+      name: 'styles',
+      schema: [field.color('background'), field.color('color'), field.color('active_color')],
+    },
+  ]),
+
+  section('appearance', [
+    {
+      type: 'grid',
+      name: 'styles',
+      schema: [
+        field.text('width'),
+        field.text('blur'),
+        field.text('icon_size'),
+        field.text('button_padding'),
+        field.text('spacer_height'),
+        field.text('margin_left'),
+        field.text('z_index'),
+      ],
+    },
+  ]),
+];
+
+const MySmartFloatingNavbarEditor = createFormEditor({
+  defaults: { items: [], styles: {} },
+  schema,
+  labels: LABELS,
+  helpers: HELPERS,
+  normalize: (config) => {
+    const out = { ...config };
+    if (out.styles) {
+      const styles = Object.fromEntries(Object.entries(out.styles).filter(([, v]) => v !== '' && v != null));
+      if (Object.keys(styles).length) out.styles = styles;
+      else delete out.styles;
+    }
+    return out;
+  },
+});
+
 class FloatingNavbar extends i {
   static get properties() {
     return {
@@ -122,6 +856,14 @@ class FloatingNavbar extends i {
 
   _consumeEvent(e) {
     e.stopPropagation();
+  }
+
+  static getConfigElement() {
+    return document.createElement('mysmart-floating-navbar-editor');
+  }
+
+  static getStubConfig() {
+    return { items: [{ name: 'Home', icon: 'mdi:home', tap_action: { action: 'navigate', navigation_path: '/' } }] };
   }
 
   setConfig(config) {
@@ -435,10 +1177,10 @@ class FloatingNavbar extends i {
 
     return b`
       <div class="floating-layer ${isPreview ? 'preview-mode' : ''}" style="
-        --navbar-bg: ${styles.background || '#ffffff'};
+        --navbar-bg: ${styles.background || 'color-mix(in srgb, var(--mysmart-surface) 88%, transparent)'};
         --navbar-blur: ${styles.blur || '10px'};
-        --navbar-color: ${styles.color || '#454545'};
-        --navbar-active-color: ${styles.active_color || '#000000'};
+        --navbar-color: ${styles.color || 'var(--mysmart-on-surface-variant)'};
+        --navbar-active-color: ${styles.active_color || 'var(--mysmart-on-surface)'};
         --navbar-width: ${styles.width || '100%'};
         --icon-size: ${styles.icon_size || '24px'};
         --button-padding: ${styles.button_padding || '6px'};
@@ -502,7 +1244,7 @@ class FloatingNavbar extends i {
   }
 
   static get styles() {
-    return i$3`
+    return [tokens, fontInherit, i$3`
       :host {
         display: block;
         width: 100%;
@@ -529,11 +1271,11 @@ class FloatingNavbar extends i {
         background: var(--navbar-bg);
         backdrop-filter: blur(var(--navbar-blur));
         -webkit-backdrop-filter: blur(var(--navbar-blur));
-        border-radius: 35px;
+        border-radius: var(--mysmart-radius-card);
         padding: 10px 16px;
         width: var(--navbar-width);
-        box-shadow: 0px 4px 20px rgba(0,0,0,0.15);
-        border: 1px solid rgba(255,255,255,0.2);
+        box-shadow: var(--mysmart-elevation-overlay);
+        border: 1px solid color-mix(in srgb, var(--mysmart-on-surface) 10%, transparent);
         box-sizing: border-box;
       }
       .floating-layer.preview-mode {
@@ -566,9 +1308,9 @@ class FloatingNavbar extends i {
         color: var(--navbar-color);
         transition: all 0.2s ease;
         padding: var(--button-padding);
-        border-radius: 12px;
+        border-radius: var(--mysmart-radius-m);
       }
-      .nav-item:hover { opacity: 1; background-color: rgba(255,255,255,0.1); }
+      .nav-item:hover { opacity: 1; background-color: var(--mysmart-surface-container-high); }
       .nav-item.active {
         color: var(--navbar-active-color);
         opacity: 1;
@@ -584,7 +1326,7 @@ class FloatingNavbar extends i {
         border-radius: 50%;
       }
       ha-icon { --mdc-icon-size: var(--icon-size); }
-      .title { font-size: 10px; margin-top: 4px; font-weight: 500; }
+      .title { font-size: var(--mysmart-text-label-s); margin-top: 4px; font-weight: var(--mysmart-weight-medium); }
       .icon-container {
         position: relative;
         display: flex;
@@ -598,14 +1340,14 @@ class FloatingNavbar extends i {
         min-width: 18px;
         height: 18px;
         padding: 0;
-        border-radius: 999px;
-        background-color: var(--error-color, #db4437);
-        color: var(--text-primary-color, #fff);
+        border-radius: var(--mysmart-radius-pill);
+        background-color: var(--mysmart-error);
+        color: var(--mysmart-on-primary);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 10px;
-        font-weight: 700;
+        font-size: var(--mysmart-text-label-s);
+        font-weight: var(--mysmart-weight-bold);
         line-height: 1;
         pointer-events: none;
         box-sizing: border-box;
@@ -630,15 +1372,15 @@ class FloatingNavbar extends i {
         left: 50%;
         transform: translateX(-50%);
         background: var(--navbar-bg);
-        border-radius: 16px;
+        border-radius: var(--mysmart-radius-l);
         padding: 8px;
-        box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+        box-shadow: var(--mysmart-elevation-overlay);
         display: flex;
         flex-direction: column;
         gap: 6px;
         animation: fadeUp 0.2s ease-out;
         z-index: calc(var(--z-index, 9999) + 1);
-        border: 1px solid rgba(255,255,255,0.2);
+        border: 1px solid color-mix(in srgb, var(--mysmart-on-surface) 10%, transparent);
         backdrop-filter: blur(var(--navbar-blur));
         -webkit-backdrop-filter: blur(var(--navbar-blur));
       }
@@ -648,7 +1390,7 @@ class FloatingNavbar extends i {
         justify-content: space-between;
         gap: 12px;
         padding: 10px 12px;
-        border-radius: 8px;
+        border-radius: var(--mysmart-radius-s);
         cursor: pointer;
         white-space: nowrap;
         color: var(--navbar-color);
@@ -661,21 +1403,24 @@ class FloatingNavbar extends i {
       .sub-menu-item.icon-only {
         justify-content: center;
       }
-      .sub-menu-item:hover { background: rgba(0,0,0,0.05); color: var(--navbar-active-color); }
-      .sub-menu-item span { font-size: 14px; font-weight: 500; }
+      .sub-menu-item:hover { background: var(--mysmart-surface-container); color: var(--navbar-active-color); }
+      .sub-menu-item span { font-size: var(--mysmart-text-body); font-weight: var(--mysmart-weight-medium); }
       .sub-menu-item.active {
         color: var(--navbar-active-color);
-        background: rgba(0,0,0,0.05);
-        font-weight: bold;
+        background: var(--mysmart-surface-container);
+        font-weight: var(--mysmart-weight-bold);
       }
       @keyframes fadeUp {
         from { opacity: 0; transform: translate(-50%, 10px); }
         to { opacity: 1; transform: translate(-50%, 0); }
       }
-    `;
+    `];
   }
 }
 customElements.define('mysmart-floating-navbar', FloatingNavbar);
+if (!customElements.get('mysmart-floating-navbar-editor')) {
+  customElements.define('mysmart-floating-navbar-editor', MySmartFloatingNavbarEditor);
+}
 window.customCards = window.customCards || [];
 window.customCards.push({ type: 'mysmart-floating-navbar', name: 'MySmart Floating Navbar', description: 'A floating bottom navigation bar.' });
 //# sourceMappingURL=mysmart-floating-navbar.js.map
