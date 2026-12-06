@@ -35,6 +35,7 @@ class FloatingNavbar extends LitElement {
     window.addEventListener('location-changed', this._boundEventHandlers);
     window.addEventListener('popstate', this._boundEventHandlers);
     document.addEventListener('click', this._boundClickOutside);
+    this.updateComplete.then(() => this._observeSpace());
   }
 
   disconnectedCallback() {
@@ -44,6 +45,29 @@ class FloatingNavbar extends LitElement {
     window.removeEventListener('popstate', this._boundEventHandlers);
     document.removeEventListener('click', this._boundClickOutside);
     this._unsubscribeBadgeTemplates();
+    this._spaceObserver?.disconnect();
+    this._spaceObserver = null;
+    document.documentElement.style.removeProperty('--mysmart-navbar-space');
+  }
+
+  // Publish how much of the bottom of the screen the bar covers, so scroll
+  // areas (mysmart-wrapper-card `scroll`) can end above it instead of under it.
+  _observeSpace() {
+    const layer = this.shadowRoot?.querySelector('.floating-layer');
+    if (!layer || layer.classList.contains('preview-mode') || this._spaceObserver?.target === layer) return;
+    this._spaceObserver?.disconnect();
+    const publish = () => {
+      const height = layer.getBoundingClientRect().height;
+      const bottom = parseFloat(getComputedStyle(layer).bottom) || 0;
+      const gap = parseFloat(this._config?.styles?.space_gap ?? 12) || 0;
+      const root = document.documentElement.style;
+      if (height > 0) root.setProperty('--mysmart-navbar-space', `${Math.ceil(height + bottom + gap)}px`);
+      else root.removeProperty('--mysmart-navbar-space');
+    };
+    this._spaceObserver = new ResizeObserver(publish);
+    this._spaceObserver.target = layer;
+    this._spaceObserver.observe(layer);
+    publish();
   }
 
   willUpdate(changedProperties) {
@@ -65,6 +89,7 @@ class FloatingNavbar extends LitElement {
   }
 
   updated(changedProperties) {
+    this._observeSpace();
     if (!this._navItems || !this.hass?.connection) return;
 
     const nextSubscriptionKey = this._getBadgeSubscriptionKey();
